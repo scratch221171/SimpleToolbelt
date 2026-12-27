@@ -1,6 +1,10 @@
 package net.scratch221171.simpletoolbelt.common.storage;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Decoder;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -9,6 +13,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.scratch221171.simpletoolbelt.Const;
 
 /**
  * Toolbeltの中身を管理するためのレコード
@@ -20,13 +25,29 @@ public record ToolbeltContents(List<ItemStack> initial, List<ItemStack> current)
 
     private static final ToolbeltContents EMPTY = new ToolbeltContents(List.of(), List.of());
 
-    public static final Codec<ToolbeltContents> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                    ItemStack.OPTIONAL_CODEC.listOf().fieldOf("initial").forGetter(ToolbeltContents::initial),
-                    ItemStack.OPTIONAL_CODEC.listOf().fieldOf("current").forGetter(ToolbeltContents::current))
-            .apply(instance, ToolbeltContents::new));
+    public static final Codec<ToolbeltContents> CODEC = codec(ItemStack.OPTIONAL_CODEC);
+
+    /** 読めないアイテムを空として扱い、スロットの位置を保つCodec */
+    public static final Codec<ToolbeltContents> LENIENT_CODEC =
+            codec(Codec.of(ItemStack.OPTIONAL_CODEC, new Decoder<>() {
+                @Override
+                public <T> DataResult<Pair<ItemStack, T>> decode(DynamicOps<T> ops, T input) {
+                    return DataResult.success(ItemStack.OPTIONAL_CODEC
+                            .decode(ops, input)
+                            .resultOrPartial(err -> Const.LOGGER.error("Unreadable item in belt: {}", err))
+                            .orElseGet(() -> Pair.of(ItemStack.EMPTY, input)));
+                }
+            }));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ToolbeltContents> STREAM_CODEC =
             ByteBufCodecs.fromCodecWithRegistries(ToolbeltContents.CODEC);
+
+    private static Codec<ToolbeltContents> codec(Codec<ItemStack> itemCodec) {
+        return RecordCodecBuilder.create(instance -> instance.group(
+                        itemCodec.listOf().fieldOf("initial").forGetter(ToolbeltContents::initial),
+                        itemCodec.listOf().fieldOf("current").forGetter(ToolbeltContents::current))
+                .apply(instance, ToolbeltContents::new));
+    }
 
     public static ToolbeltContents create(int size) {
         return EMPTY.addSlot(size);

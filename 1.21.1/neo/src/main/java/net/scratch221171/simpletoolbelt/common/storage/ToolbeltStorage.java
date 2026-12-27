@@ -1,6 +1,10 @@
 package net.scratch221171.simpletoolbelt.common.storage;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
@@ -12,6 +16,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.scratch221171.simpletoolbelt.Const;
 import net.scratch221171.simpletoolbelt.common.item.ToolbeltItem;
@@ -27,13 +32,18 @@ public class ToolbeltStorage extends SavedData {
     private static final String NAME = Const.MOD_ID + "_" + TAG;
     private static final Codec<Map<UUID, ToolbeltContents>> BELTS_CODEC =
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, ToolbeltContents.CODEC);
+    private static final Codec<Map<UUID, ToolbeltContents>> LENIENT_BELTS_CODEC =
+            Codec.unboundedMap(UUIDUtil.STRING_CODEC, ToolbeltContents.LENIENT_CODEC);
 
     private final Map<UUID, ToolbeltContents> belts = new HashMap<>();
 
     public static ToolbeltStorage get(MinecraftServer server) {
         return server.overworld()
                 .getDataStorage()
-                .computeIfAbsent(new SavedData.Factory<>(ToolbeltStorage::new, ToolbeltStorage::load, null), NAME);
+                .computeIfAbsent(
+                        new SavedData.Factory<>(
+                                ToolbeltStorage::new, (tag, registries) -> load(server, tag, registries), null),
+                        NAME);
     }
 
     @Nullable public ToolbeltContents getOrNull(UUID id) {
@@ -110,15 +120,31 @@ public class ToolbeltStorage extends SavedData {
         return tag;
     }
 
-    private static ToolbeltStorage load(CompoundTag tag, HolderLookup.Provider registries) {
+    private static ToolbeltStorage load(MinecraftServer server, CompoundTag tag, HolderLookup.Provider registries) {
         ToolbeltStorage storage = new ToolbeltStorage();
         if (tag.contains(TAG)) {
             RegistryOps<Tag> ops = registries.createSerializationContext(NbtOps.INSTANCE);
-            BELTS_CODEC
-                    .parse(ops, tag.get(TAG))
-                    .resultOrPartial(err -> Const.LOGGER.error("Failed to load belts: {}", err))
+            DataResult<Map<UUID, ToolbeltContents>> result = BELTS_CODEC.parse(ops, tag.get(TAG));
+            if (result.isError()) {
+                // 削除されたmodのアイテムなど。元データを残した上で、読めないスロットだけを空にする
+                backup(server);
+                result = LENIENT_BELTS_CODEC.parse(ops, tag.get(TAG));
+                storage.setDirty();
+            }
+            result.resultOrPartial(err -> Const.LOGGER.error("Failed to load belts: {}", err))
                     .ifPresent(storage.belts::putAll);
         }
         return storage;
+    }
+
+    private static void backup(MinecraftServer server) {
+        Path dir = server.getWorldPath(LevelResource.ROOT).resolve("data");
+        Path target = dir.resolve(NAME + "_backup_" + System.currentTimeMillis() + ".dat");
+        try {
+            Files.copy(dir.resolve(NAME + ".dat"), target);
+            Const.LOGGER.warn("Some belt items could not be read. The original data was saved to {}", target);
+        } catch (IOException e) {
+            Const.LOGGER.error("Failed to back up belt data to {}", target, e);
+        }
     }
 }
