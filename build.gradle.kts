@@ -219,6 +219,31 @@ subprojects {
             name = "Illusive Soulworks maven"
             url = uri("https://maven.theillusivec4.top/")
         }
+
+        // trinkets
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = "TerraformersMC"
+                    url = uri("https://maven.terraformersmc.com/releases/")
+                }
+            }
+            filter {
+                includeModule("dev.emi", "trinkets")
+            }
+        }
+
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = "Ladysnake Mods"
+                    url = uri("https://maven.ladysnake.org/releases")
+                }
+            }
+            filter {
+                includeGroup("org.ladysnake.cardinal-components-api")
+            }
+        }
     }
 
     tasks.withType<JavaCompile>().configureEach {

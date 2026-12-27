@@ -1,3 +1,4 @@
+import net.scratch221171.mdk.build.platformArtifacts
 import net.scratch221171.mdk.build.req
 
 plugins {
@@ -7,8 +8,17 @@ plugins {
 }
 
 val modmenuVersion = project.property("modmenuVersion").toString()
+val trinketsVersion = project.property("trinketsVersion").toString()
 
 // Mod Dependencies
 dependencies {
     modRuntimeOnly(libs.modmenu, req(modmenuVersion))
+    modImplementation(libs.trinkets, req(trinketsVersion))
+    ciRuntimeMods(libs.trinkets, req(trinketsVersion))
+}
+
+platformArtifacts {
+    publishingDependencies {
+        optional("trinkets")
+    }
 }

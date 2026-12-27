@@ -30,6 +30,7 @@ import net.scratch221171.simpletoolbelt.Const;
 import net.scratch221171.simpletoolbelt.common.STUtils;
 import net.scratch221171.simpletoolbelt.common.item.FabricToolbeltItem;
 import net.scratch221171.simpletoolbelt.common.item.ToolbeltItem;
+import net.scratch221171.simpletoolbelt.compat.trinkets.STTrinketsHelper;
 import org.jspecify.annotations.Nullable;
 
 public final class FabricPlatform implements STPlatform {
@@ -94,7 +95,9 @@ public final class FabricPlatform implements STPlatform {
 
     @Override
     public Optional<ItemStack> findBeltInAccessorySlots(Player player, Predicate<ItemStack> filter) {
-        return Optional.empty();
+        return FabricLoader.getInstance().isModLoaded("trinkets")
+                ? STTrinketsHelper.findBelt(player, filter)
+                : Optional.empty();
     }
 
     @Override
