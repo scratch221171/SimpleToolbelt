@@ -72,10 +72,6 @@ public class ClientConfig {
 
             public static final ConfigEntry.IntEntry Y_OFFSET = BUILDER.define(ConfigID.Client.Y_OFFSET, 0);
 
-            public static final ConfigEntry.BooleanEntry SCROLL_ACCESS = BUILDER.comment(
-                            "Treat the HUD as an extension of the hotbar, so that its tools can be reached by scrolling. Requires the HUD to be enabled and forced_hotbar_slot to be set. That hotbar slot is reserved for belt tools and skipped when scrolling.")
-                    .define(ConfigID.Client.SCROLL_ACCESS, true);
-
             public static final ConfigEntry.IntEntry LENGTH =
                     BUILDER.defineInRange(ConfigID.Client.LENGTH, 3, 1, Integer.MAX_VALUE);
 
@@ -90,6 +86,8 @@ public class ClientConfig {
 
         public static final ConfigEntries RADIAL_MENU =
                 BUILDER.category(ConfigID.Client.RADIAL_MENU, RadialMenu.ENTRIES);
+
+        public static final ConfigEntries HUD = BUILDER.category(ConfigID.Client.HUD, Hud.ENTRIES);
 
         public static final ConfigEntries AUTO_SWITCH_CONDITION =
                 BUILDER.category(ConfigID.Client.AUTO_SWITCH_CONDITION, AutoSwitchCondition.ENTRIES);
@@ -139,6 +137,16 @@ public class ClientConfig {
 
                 public static final ConfigEntries ENTRIES = BUILDER.build();
             }
+
+            public static final ConfigEntries ENTRIES = BUILDER.build();
+        }
+
+        public static final class Hud {
+            private static final ConfigEntryBuilder BUILDER = new ConfigEntryBuilder();
+
+            public static final ConfigEntry.BooleanEntry SCROLL_ACCESS = BUILDER.comment(
+                            "Treat the HUD as an extension of the hotbar, so that its tools can be reached by scrolling. Requires the HUD to be enabled and forced_hotbar_slot to be set. That hotbar slot is reserved for belt tools and skipped when scrolling.")
+                    .define(ConfigID.Client.SCROLL_ACCESS, true);
 
             public static final ConfigEntries ENTRIES = BUILDER.build();
         }

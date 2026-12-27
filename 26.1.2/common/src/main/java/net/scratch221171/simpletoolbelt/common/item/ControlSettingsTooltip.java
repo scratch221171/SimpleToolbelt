@@ -27,7 +27,7 @@ final class ControlSettingsTooltip {
     }
 
     private static boolean isScrollAccessUsable() {
-        return ClientConfig.Appearance.Hud.SCROLL_ACCESS.getAsBoolean()
+        return ClientConfig.Behaviour.Hud.SCROLL_ACCESS.getAsBoolean()
                 && ClientConfig.Appearance.Hud.ENABLED.getAsBoolean()
                 && ClientConfig.Behaviour.RadialMenu.FORCED_HOTBAR_SLOT.getAsInt() > 0;
     }

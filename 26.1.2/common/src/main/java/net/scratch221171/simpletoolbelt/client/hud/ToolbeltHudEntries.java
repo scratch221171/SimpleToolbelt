@@ -69,7 +69,7 @@ public final class ToolbeltHudEntries {
 
     static boolean isScrollAccessActive(List<Entry> entries, Player player) {
         return ClientConfig.Appearance.Hud.ENABLED.getAsBoolean()
-                && ClientConfig.Appearance.Hud.SCROLL_ACCESS.getAsBoolean()
+                && ClientConfig.Behaviour.Hud.SCROLL_ACCESS.getAsBoolean()
                 && fixedHotbarIndex() >= 0
                 && !player.isSpectator()
                 && entries.stream().anyMatch(e -> e.canScrollTo(player));
