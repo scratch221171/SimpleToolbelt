@@ -3,10 +3,12 @@ package net.scratch221171.simpletoolbelt.client.hud;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.scratch221171.simpletoolbelt.client.gui.GhostItemRenderer;
 import net.scratch221171.simpletoolbelt.client.gui.RadialBeltScreen;
+import net.scratch221171.simpletoolbelt.common.STUtils;
 import net.scratch221171.simpletoolbelt.common.item.MenuOpenerItem;
 import net.scratch221171.simpletoolbelt.config.ClientConfig;
 
@@ -16,22 +18,24 @@ public final class ToolbeltHudLayer {
     private static final int PITCH = 21;
     private static final int HOTBAR_SLOT = 20;
     private static final int ABOVE_ITEM_DECORATIONS_Z = 300;
-    private static final int SKIPPED_SLOT_COLOR = 0xB0000000;
+    private static final float RESERVED_ICON_ALPHA = 0.55f;
+    private static final int BADGE = 8;
+    private static final int BADGE_OFFSET = -3;
+    private static final ResourceLocation BELT_ICON = STUtils.id("textures/item/toolbelt.png");
 
     private ToolbeltHudLayer() {}
 
     public static void render(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (player == null || mc.options.hideGui || mc.screen instanceof RadialBeltScreen) return;
-        if (!ClientConfig.Appearance.Hud.ENABLED.getAsBoolean()) return;
+        if (player == null || !isVisible(mc)) return;
 
         var entries = ToolbeltHudEntries.listHotkeySlotsInBeltOrder(player);
         if (entries.isEmpty()) return;
         int highlighted = ToolbeltHudEntries.highlightedIndex(entries, player);
 
         if (ToolbeltHudEntries.isScrollAccessActive(entries, player)) {
-            dimSlotSkippedByScroll(g, player);
+            renderSlotReservedForBelt(g, player);
         }
 
         // ホットバー左端: w/2 - 91, オフハンド: 29
@@ -86,12 +90,46 @@ public final class ToolbeltHudLayer {
         }
     }
 
-    private static void dimSlotSkippedByScroll(GuiGraphics g, Player player) {
-        int fixed = ToolbeltHudEntries.fixedHotbarIndex();
-        if (player.getInventory().selected == fixed) return;
+    private static boolean isVisible(Minecraft mc) {
+        return ClientConfig.Appearance.Hud.ENABLED.getAsBoolean()
+                && !mc.options.hideGui
+                && !(mc.screen instanceof RadialBeltScreen);
+    }
 
-        int x = g.guiWidth() / 2 - 90 + fixed * HOTBAR_SLOT;
-        int y = g.guiHeight() - 21;
-        g.fill(x, y, x + HOTBAR_SLOT, y + HOTBAR_SLOT, ABOVE_ITEM_DECORATIONS_Z, SKIPPED_SLOT_COLOR);
+    /** HUD の枠を選んでいる間は、ホットバー側の選択枠を消して枠が2つ見えないようにする */
+    public static boolean replacesHotbarSelection() {
+        Minecraft mc = Minecraft.getInstance();
+        Player player = mc.player;
+        if (player == null || !isVisible(mc)) return false;
+        var entries = ToolbeltHudEntries.listHotkeySlotsInBeltOrder(player);
+        return ToolbeltHudEntries.isScrollAccessActive(entries, player)
+                && ToolbeltHudEntries.highlightedIndex(entries, player) >= 0;
+    }
+
+    private static void renderSlotReservedForBelt(GuiGraphics g, Player player) {
+        int fixed = ToolbeltHudEntries.fixedHotbarIndex();
+        int x = g.guiWidth() / 2 - 88 + fixed * HOTBAR_SLOT;
+        int y = g.guiHeight() - 19;
+        if (player.getInventory().getItem(fixed).isEmpty()) {
+            renderEmptySlotIcon(g, x, y);
+        } else {
+            renderBadge(g, x + BADGE_OFFSET, y + BADGE_OFFSET);
+        }
+    }
+
+    private static void renderEmptySlotIcon(GuiGraphics g, int x, int y) {
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        g.setColor(1f, 1f, 1f, RESERVED_ICON_ALPHA);
+        g.blit(BELT_ICON, x, y, 0, 0, ITEM, ITEM, ITEM, ITEM);
+        g.setColor(1f, 1f, 1f, 1f);
+        RenderSystem.disableBlend();
+    }
+
+    private static void renderBadge(GuiGraphics g, int x, int y) {
+        g.pose().pushPose();
+        g.pose().translate(0, 0, ABOVE_ITEM_DECORATIONS_Z);
+        g.blit(BELT_ICON, x, y, BADGE, BADGE, 0, 0, ITEM, ITEM, ITEM, ITEM);
+        g.pose().popPose();
     }
 }

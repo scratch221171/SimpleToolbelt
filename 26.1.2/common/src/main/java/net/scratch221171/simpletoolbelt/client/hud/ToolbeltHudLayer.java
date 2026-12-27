@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.scratch221171.simpletoolbelt.client.gui.GhostItemRenderer;
@@ -17,20 +18,22 @@ public final class ToolbeltHudLayer {
     private static final int ITEM = 16;
     private static final int PITCH = 21;
     private static final int HOTBAR_SLOT = 20;
-    private static final int SKIPPED_SLOT_COLOR = 0xB0000000;
+    private static final int RESERVED_ICON_COLOR = ARGB.white(0.55f);
+    private static final int BADGE = 8;
+    private static final int BADGE_OFFSET = -3;
+    private static final Identifier BELT_ICON = STUtils.id("textures/item/toolbelt.png");
 
     public static void extract(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (player == null || mc.options.hideGui || mc.screen instanceof RadialBeltScreen) return;
-        if (!ClientConfig.Appearance.Hud.ENABLED.getAsBoolean()) return;
+        if (player == null || !isVisible(mc)) return;
 
         var entries = ToolbeltHudEntries.listHotkeySlotsInBeltOrder(player);
         if (entries.isEmpty()) return;
         int highlighted = ToolbeltHudEntries.highlightedIndex(entries, player);
 
         if (ToolbeltHudEntries.isScrollAccessActive(entries, player)) {
-            dimSlotSkippedByScroll(g, player);
+            extractSlotReservedForBelt(g, player);
         }
 
         // ホットバー左端: w/2 - 91, オフハンド: 29
@@ -112,12 +115,38 @@ public final class ToolbeltHudLayer {
         }
     }
 
-    private static void dimSlotSkippedByScroll(GuiGraphicsExtractor g, Player player) {
-        int fixed = ToolbeltHudEntries.fixedHotbarIndex();
-        if (player.getInventory().getSelectedSlot() == fixed) return;
+    private static boolean isVisible(Minecraft mc) {
+        return ClientConfig.Appearance.Hud.ENABLED.getAsBoolean()
+                && !mc.options.hideGui
+                && !(mc.screen instanceof RadialBeltScreen);
+    }
 
-        int x = g.guiWidth() / 2 - 90 + fixed * HOTBAR_SLOT;
-        int y = g.guiHeight() - 21;
-        g.fill(x, y, x + HOTBAR_SLOT, y + HOTBAR_SLOT, SKIPPED_SLOT_COLOR);
+    /** HUD の枠を選んでいる間は、ホットバー側の選択枠を消して枠が2つ見えないようにする */
+    public static boolean replacesHotbarSelection() {
+        Minecraft mc = Minecraft.getInstance();
+        Player player = mc.player;
+        if (player == null || !isVisible(mc)) return false;
+        var entries = ToolbeltHudEntries.listHotkeySlotsInBeltOrder(player);
+        return ToolbeltHudEntries.isScrollAccessActive(entries, player)
+                && ToolbeltHudEntries.highlightedIndex(entries, player) >= 0;
+    }
+
+    private static void extractSlotReservedForBelt(GuiGraphicsExtractor g, Player player) {
+        int fixed = ToolbeltHudEntries.fixedHotbarIndex();
+        int x = g.guiWidth() / 2 - 88 + fixed * HOTBAR_SLOT;
+        int y = g.guiHeight() - 19;
+        if (player.getInventory().getItem(fixed).isEmpty()) {
+            extractEmptySlotIcon(g, x, y);
+        } else {
+            extractBadge(g, x + BADGE_OFFSET, y + BADGE_OFFSET);
+        }
+    }
+
+    private static void extractEmptySlotIcon(GuiGraphicsExtractor g, int x, int y) {
+        g.blit(RenderPipelines.GUI_TEXTURED, BELT_ICON, x, y, 0, 0, ITEM, ITEM, ITEM, ITEM, RESERVED_ICON_COLOR);
+    }
+
+    private static void extractBadge(GuiGraphicsExtractor g, int x, int y) {
+        g.blit(RenderPipelines.GUI_TEXTURED, BELT_ICON, x, y, 0, 0, BADGE, BADGE, ITEM, ITEM, ITEM, ITEM);
     }
 }

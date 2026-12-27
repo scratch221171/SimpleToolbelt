@@ -8,6 +8,7 @@
        "ItemCombinerMenuMixin"
   ],
   "client": [
+       "GuiMixin",
        "MultiPlayerGameModeInvoker"
   ],
   "injectors": {
