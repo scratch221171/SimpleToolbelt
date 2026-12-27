@@ -24,7 +24,7 @@ public class ClientToolbeltTooltip implements ClientTooltipComponent {
     public ClientToolbeltTooltip(ToolbeltTooltip tooltip) {
         this.contents = tooltip.contents();
         this.columns = ToolbeltItem.getPageSize(tooltip.stack());
-        this.rows = contents.totalSize() / columns;
+        this.rows = Math.ceilDiv(contents.totalSize(), columns);
         this.totalSlots = contents.totalSize();
     }
 

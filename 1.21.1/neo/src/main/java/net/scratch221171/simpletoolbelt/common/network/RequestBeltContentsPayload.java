@@ -10,6 +10,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.scratch221171.simpletoolbelt.Const;
 import net.scratch221171.simpletoolbelt.common.STUtils;
+import net.scratch221171.simpletoolbelt.common.storage.ToolbeltContents;
 import net.scratch221171.simpletoolbelt.common.storage.ToolbeltStorage;
 import org.jspecify.annotations.NonNull;
 
@@ -24,13 +25,14 @@ public record RequestBeltContentsPayload(UUID id) implements CustomPacketPayload
     public static void requestBeltContent(RequestBeltContentsPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer serverPlayer) {
-                STUtils.findBelt(serverPlayer, payload.id())
-                        .ifPresent(stack -> PacketDistributor.sendToPlayer(
-                                serverPlayer,
-                                new SyncBeltContentsPayload(
-                                        payload.id(),
-                                        ToolbeltStorage.get(serverPlayer.server)
-                                                .resolve(serverPlayer, payload.id(), stack))));
+                ToolbeltStorage storage = ToolbeltStorage.get(serverPlayer.server);
+                // チェスト内など手元にないベルトは、保存済みの内容をそのまま返す
+                ToolbeltContents contents = STUtils.findBelt(serverPlayer, payload.id())
+                        .map(stack -> storage.resolve(serverPlayer, payload.id(), stack))
+                        .orElseGet(() -> storage.getOrNull(payload.id()));
+                if (contents != null) {
+                    PacketDistributor.sendToPlayer(serverPlayer, new SyncBeltContentsPayload(payload.id(), contents));
+                }
             }
         });
     }
