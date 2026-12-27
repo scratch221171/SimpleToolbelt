@@ -310,7 +310,8 @@ public class ToolbeltRadialMenuScreen extends Screen {
 
     private void updateVisibleSlots() {
         Optional<ToolbeltContents> opt = ClientBeltCache.read(beltId);
-        if (opt.isEmpty() || opt.get().totalSize() <= 0) {
+        // ネザライト化の直後など、キャッシュが1ページ分に満たない間は同期を待つ
+        if (opt.isEmpty() || opt.get().totalSize() < pageSize) {
             visibleSlots = new int[0];
             return;
         }
