@@ -2,6 +2,7 @@ package net.scratch221171.simpletoolbelt;
 
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -12,6 +13,7 @@ import net.scratch221171.simpletoolbelt.common.registry.*;
 import net.scratch221171.simpletoolbelt.config.VersionedModConfigs;
 import net.scratch221171.simpletoolbelt.mdk.config.PlatformConfigRegistrar;
 import net.scratch221171.simpletoolbelt.mdk.config.VersionedConfigSpec;
+import net.scratch221171.simpletoolbelt.platform.NeoPlatform;
 
 @Mod(Const.MOD_ID)
 public class SimpleToolbelt {
@@ -19,10 +21,8 @@ public class SimpleToolbelt {
         Const.LOGGER.debug(Const.INITIALIZING, STUtils.id("1.21.1-neo"));
         PlatformConfigRegistrar.registerAll(modContainer, VersionedConfigSpec.bindAll(VersionedModConfigs.ALL));
 
-        STDataComponents.register(modEventBus);
-        STItems.register(modEventBus);
-        STMenus.register(modEventBus);
-        STRecipeSerializers.register(modEventBus);
+        STRegistries.init();
+        NeoPlatform.registerAll(modEventBus);
         STAttachments.register(modEventBus);
 
         modEventBus.addListener(SimpleToolbelt::buildCreativeTabContents);
@@ -35,15 +35,15 @@ public class SimpleToolbelt {
 
         event.insertAfter(
                 Items.LEAD.getDefaultInstance(),
-                STItems.TOOLBELT.toStack(),
+                new ItemStack(STItems.TOOLBELT.get()),
                 CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         event.insertAfter(
-                STItems.TOOLBELT.toStack(),
-                STItems.NETHERITE_TOOLBELT.toStack(),
+                new ItemStack(STItems.TOOLBELT.get()),
+                new ItemStack(STItems.NETHERITE_TOOLBELT.get()),
                 CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         event.insertAfter(
-                STItems.NETHERITE_TOOLBELT.toStack(),
-                STItems.MENU_OPENER.toStack(),
+                new ItemStack(STItems.NETHERITE_TOOLBELT.get()),
+                new ItemStack(STItems.MENU_OPENER.get()),
                 CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
     }
 }

@@ -23,3 +23,15 @@ platformArtifacts {
         optional("curios")
     }
 }
+
+val commonResources = project(":1.21.1-common").file("src/main/resources").absolutePath
+val commonGeneratedResources = project(":1.21.1-common").file("src/generated/resources").absolutePath
+
+neoForge.runs.named("data") {
+    programArguments = listOf(
+        "--mod", project.property("modId").toString(),
+        "--all",
+        "--output", commonGeneratedResources,
+        "--existing", commonResources,
+    )
+}

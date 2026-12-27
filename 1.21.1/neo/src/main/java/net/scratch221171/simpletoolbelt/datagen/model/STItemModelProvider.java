@@ -1,8 +1,6 @@
 package net.scratch221171.simpletoolbelt.datagen.model;
 
 import net.minecraft.data.PackOutput;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -16,12 +14,8 @@ public class STItemModelProvider extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
-        STItems.REGISTRAR.getEntries().forEach(entry -> {
-            Item item = entry.get();
-            if (item instanceof BlockItem) return;
-            if (item == STItems.MENU_OPENER.get()) return; // 下で個別に生成
-            basicItem(item);
-        });
+        basicItem(STItems.TOOLBELT.get());
+        basicItem(STItems.NETHERITE_TOOLBELT.get());
         menuOpener();
     }
 

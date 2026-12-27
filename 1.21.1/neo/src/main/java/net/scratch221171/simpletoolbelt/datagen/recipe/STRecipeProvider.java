@@ -21,7 +21,7 @@ public class STRecipeProvider extends RecipeProvider {
 
     @Override
     protected void buildRecipes(@NonNull RecipeOutput output, HolderLookup.@NonNull Provider holderLookup) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, STItems.TOOLBELT)
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, STItems.TOOLBELT.get())
                 .pattern("#,#")
                 .define('#', Items.LEATHER)
                 .define(',', Tags.Items.NUGGETS_GOLD)
@@ -30,7 +30,7 @@ public class STRecipeProvider extends RecipeProvider {
 
         SmithingTransformRecipeBuilder.smithing(
                         Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
-                        Ingredient.of(STItems.TOOLBELT),
+                        Ingredient.of(STItems.TOOLBELT.get()),
                         Ingredient.of(Tags.Items.INGOTS_NETHERITE),
                         RecipeCategory.MISC,
                         STItems.NETHERITE_TOOLBELT.get())
@@ -44,7 +44,7 @@ public class STRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_toolbelt", has(STTags.Items.TOOLBELT))
                 .save(output, STUtils.id(Const.ID.Recipe.TOOLBELT_PAGE_UPGRADE));
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, STItems.MENU_OPENER)
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, STItems.MENU_OPENER.get())
                 .requires(Tags.Items.STRINGS)
                 .requires(Tags.Items.LEATHERS)
                 .requires(Items.SPYGLASS)

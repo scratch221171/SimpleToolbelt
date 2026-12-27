@@ -11,7 +11,7 @@ Simple Toolbelt is a NeoForge 1.21.1 mod: a toolbelt item whose tools are switch
 ./gradlew :1.21.1-neo:compileJava  # quick compile check
 ./gradlew :1.21.1-neo:runClient    # launch the game with the mod
 ./gradlew :1.21.1-neo:runServer
-./gradlew :1.21.1-neo:runData      # regenerate 1.21.1/neo/src/generated/resources
+./gradlew :1.21.1-neo:runData      # regenerate 1.21.1/common/src/generated/resources
 ./gradlew spotlessApply            # format Java (palantirJavaFormat); spotlessCheck to verify
 ./gradlew -p buildSrc test         # test for the Gradle conventions (only needed when buildSrc changes)
 ```
@@ -25,14 +25,22 @@ Simple Toolbelt is a NeoForge 1.21.1 mod: a toolbelt item whose tools are switch
 The repo is derived from the multi-version template `Meatwo310/custom-mdk`. Only the projects enabled in `settings.gradle.kts` are built: `common`, `1.21.1-common` and `1.21.1-neo`. The other version/loader directories (including `1.21.1/fabric` and `1.21.1/forge`) are unported template code using the `examplemod` package; ignore them unless porting.
 
 - `common/`: code independent of the Minecraft version (`Const`, config declarations and framework). No Minecraft classes here.
-- `1.21.1/common/`: Minecraft-dependent, loader-independent code.
-- `1.21.1/neo/`: almost all of the mod.
+- `1.21.1/common/`: almost all of the mod, including client code, assets and generated resources. It compiles against vanilla only, so NeoForge APIs and extension methods are unavailable.
+- `1.21.1/neo/`: entry points, event subscribers, platform implementations, mixins, Curios support and datagen.
 - Besides `src/main` there are `src/config` (config code) and `src/configClient` (config screen) source sets.
 - `buildSrc/`: Gradle convention plugins. Mod metadata values live in the root `gradle.properties`, dependency versions in each subproject's `gradle.properties`, and the mod version in `version.txt` (bumped by the Release workflow).
 
 `docs/` is maintained by the upstream template; avoid editing it, as changes conflict on template merges. `docs/mdk/` is useful reference, especially `config-api.md` and `change-recipes.md` (its `net.meatwo310` paths mostly correspond to `net.scratch221171` here).
 
 ## Architecture
+
+### Loader boundary
+
+Common code reaches the loader through `STPlatform` and, on the client only, `STClientPlatform`. Implementations are found with `ServiceLoader` (`META-INF/services` in the loader project). Never reference `STClientPlatform` from code that runs on a dedicated server.
+
+- Registry entries are declared in `common.registry` through `STPlatform.register` and exposed as `Supplier`.
+- Payloads are listed once in `STPayloads.registerAll`; each loader supplies a `Registrar` that calls the handlers on the main thread.
+- `STEvents`, `STClientEvents`, `HotbarScrollHandler` and `ToolbeltKeyDispatcher` are plain methods. `NeoEvents` and `NeoClientEvents` subscribe to the loader events and call them.
 
 ### Belt contents live on the server, not in the item
 
@@ -50,7 +58,7 @@ Matching uses `STCommonUtils.isSameItem` (item type and display name, not all co
 
 ### Selecting a tool
 
-The radial menu and hotkeys send `SelectBeltSlotPayload` (slot `-1` = stow all); auto-switch (`STEvents.onLeftClickBlock`, needs the Handy enchantment) starts on the server. All end in `ToolbeltItem.applySelection`, which stashes the main-hand item into its reserved slot or the inventory, equips the new tool, then updates storage and any open menu. Failure paths must leave every item where it was; item loss has been a real bug here.
+The radial menu and hotkeys send `SelectBeltSlotPayload` (slot `-1` = stow all); auto-switch (`STEvents.onStartDestroyBlock`, needs the Handy enchantment) starts on the server. All end in `ToolbeltItem.applySelection`, which stashes the main-hand item into its reserved slot or the inventory, equips the new tool, then updates storage and any open menu. Failure paths must leave every item where it was; item loss has been a real bug here.
 
 `ToolbeltMenu` works on a copy of the contents: `writeBack` saves menu edits to storage, and `applyExternalUpdate` pulls storage changes in with `suppressWriteBack` set to avoid a loop. Keep both directions in mind when changing either side. Several players can view the same belt, so the comparison must include stack counts (`ItemStack.matches`); test with stackable items, not only tools.
 
@@ -65,7 +73,7 @@ The HUD lists the slots that have hotkeys, in belt order, and `HotbarScrollHandl
 
 - `ClientBeltCache` holds synced contents for tooltips, HUD and screens; reading it also sends a throttled refresh request.
 - Hotkeys (`ToolbeltKeyMap`) are stored per world/server in `config/simpletoolbelt-keymaps.json`. The older single-map `simpletoolbelt-keymap.json` is only read, to seed worlds without an entry.
-- Client config that affects server logic (auto-switch condition, forced hotbar slot, already-taken-out mode) is sent by payload on login and config reload, and kept per player in `SyncedClientSettings`. A new setting of this kind needs a payload, registration in `STPayloads`, a `SyncedClientSettings` entry (including `remove`), and a send in `SimpleToolbeltClient.sendClientSettings`.
+- Client config that affects server logic (auto-switch condition, forced hotbar slot, already-taken-out mode) is sent by payload on login and config reload, and kept per player in `SyncedClientSettings`. A new setting of this kind needs a payload, registration in `STPayloads.registerAll`, a `SyncedClientSettings` entry (including `remove`), and a send in `ClientSettingsSync.sendToServer`.
 - Common code must not load client classes on a dedicated server; see the lambda kept for this purpose in `STPayloads`.
 
 ### Menu Opener
@@ -80,7 +88,7 @@ Entries are declared in `ClientConfig` / `ServerConfig` with keys in `ConfigID`.
 
 Do not hand-edit `src/generated/resources`; change the providers in the `datagen` package and run `runData`. IDs and translation keys are constants in `Const`. Add new strings to both `STEnglishLangProvider` and `STJapaneseLangProvider`.
 
-Exception: `zh_tw.json` is a community translation with no provider. It is hand-edited in `1.21.1/neo/src/main/resources/assets/simpletoolbelt/lang/`; do not put it in the generated directory.
+Exception: `zh_tw.json` is a community translation with no provider. It is hand-edited in `1.21.1/common/src/main/resources/assets/simpletoolbelt/lang/`; do not put it in the generated directory.
 
 ## Commits
 

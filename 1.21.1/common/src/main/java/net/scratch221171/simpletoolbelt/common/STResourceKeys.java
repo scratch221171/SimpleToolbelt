@@ -9,6 +9,6 @@ public class STResourceKeys {
 
     public static final class Enchantments {
         public static final ResourceKey<Enchantment> HANDY =
-                ResourceKey.create(Registries.ENCHANTMENT, STCommonUtils.id(Const.ID.Enchantments.HANDY));
+                ResourceKey.create(Registries.ENCHANTMENT, STUtils.id(Const.ID.Enchantments.HANDY));
     }
 }
