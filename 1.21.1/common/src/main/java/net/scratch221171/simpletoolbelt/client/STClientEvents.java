@@ -1,17 +1,11 @@
 package net.scratch221171.simpletoolbelt.client;
 
-import com.mojang.datafixers.util.Either;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
-import net.scratch221171.simpletoolbelt.Const;
 import net.scratch221171.simpletoolbelt.client.gui.ToolbeltRadialMenuScreen;
 import net.scratch221171.simpletoolbelt.client.hud.HotbarScrollHandler;
 import net.scratch221171.simpletoolbelt.client.hud.ToolbeltHudEntries;
@@ -65,30 +59,11 @@ public class STClientEvents {
         }
     }
 
-    public static void insertBeltContentsTooltip(
-            ItemStack stack, List<Either<FormattedText, TooltipComponent>> elements) {
-        if (stack.isEmpty() && Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> screen) {
-            Slot slot = STClientPlatform.INSTANCE.getHoveredSlot(screen);
-            if (slot != null) stack = slot.getItem();
-        }
-
-        final ItemStack beltStack = stack;
-        if (stack.getItem() instanceof ToolbeltItem && Screen.hasShiftDown()) {
-            ClientBeltCache.read(stack).ifPresent(contents -> {
-                if (contents.isEmpty()) return;
-                int index = -1;
-                for (int i = 0; i < elements.size(); i++) {
-                    if (elements.get(i).left().orElse(null) instanceof Component component
-                            && component.getContents() instanceof TranslatableContents translatable
-                            && translatable.getKey().equals(Const.LangKey.Item.SHIFT_FOR_MORE_INFO)) {
-                        index = i;
-                        break;
-                    }
-                }
-                if (index < 0) return;
-                elements.add(index + 1, Either.right(new ToolbeltTooltip(contents, beltStack)));
-            });
-        }
+    public static Optional<TooltipComponent> createBeltContentsTooltip(ItemStack stack) {
+        if (!(stack.getItem() instanceof ToolbeltItem) || !Screen.hasShiftDown()) return Optional.empty();
+        return ClientBeltCache.read(stack)
+                .filter(contents -> !contents.isEmpty())
+                .map(contents -> new ToolbeltTooltip(contents, stack));
     }
 
     public static void onLogout() {

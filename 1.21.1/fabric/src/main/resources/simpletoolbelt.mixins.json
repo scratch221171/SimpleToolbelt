@@ -1,8 +1,8 @@
 {
   "required": true,
-  "package": "net.scratch221171.examplemod.client.mixin",
+  "package": "net.scratch221171.simpletoolbelt.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": [],
+  "mixins": ["AbstractContainerMenuMixin", "ItemCombinerMenuMixin"],
   "injectors": {
     "defaultRequire": 1
   },
