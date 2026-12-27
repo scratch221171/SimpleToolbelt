@@ -2,6 +2,7 @@ package net.scratch221171.simpletoolbelt.common.item;
 
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -60,13 +61,16 @@ public class MenuOpenerItem extends Item {
 
     /**
      * ブロックアイテムからメニューを取得する。取得できなければnull(=対応外)。
-     * 位置はプレイヤーの足元を使う。ブロックはその位置に存在しないため、
+     * 位置はプレイヤーの足元を使う。ただし、足元に実在するチェスト等のメニューを開かないよう、
+     * BlockEntityのある位置は避けて上へずらす。ブロックはその位置に存在しないため、
      * 開いた後のstillValidはMixin(WrapperMenuFlag)で回避する。
      */
     @Nullable public static MenuProvider findMenuProvider(Level level, Player player, ItemStack stack) {
         if (!(stack.getItem() instanceof BlockItem blockItem)) return null;
+        BlockPos pos = player.blockPosition();
+        while (level.getBlockEntity(pos) != null) pos = pos.above();
         try {
-            return blockItem.getBlock().defaultBlockState().getMenuProvider(level, player.blockPosition());
+            return blockItem.getBlock().defaultBlockState().getMenuProvider(level, pos);
         } catch (RuntimeException e) {
             // 他modのgetMenuProviderが位置にBEなどを要求して例外を投げた場合は非対応扱い
             return null;
