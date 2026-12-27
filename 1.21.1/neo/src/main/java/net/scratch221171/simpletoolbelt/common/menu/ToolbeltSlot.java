@@ -16,6 +16,11 @@ public class ToolbeltSlot extends Slot {
         this.initial = initial;
     }
 
+    public boolean isReservedFor(ItemStack stack) {
+        ItemStack init = initial.get();
+        return !init.isEmpty() && STUtils.isSameItem(stack, init);
+    }
+
     @Override
     public boolean mayPlace(@NonNull ItemStack stack) {
         if (stack.getItem() instanceof ToolbeltItem) {

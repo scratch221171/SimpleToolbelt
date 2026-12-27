@@ -96,7 +96,7 @@ public class ToolbeltMenu extends AbstractContainerMenu {
             if (!this.moveItemStackTo(original, totalSize, this.slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
-        } else if (!(this.moveItemStackTo(original, 0, totalSize, false))) {
+        } else if (!moveToReservedSlot(original) && !this.moveItemStackTo(original, 0, totalSize, false)) {
             return ItemStack.EMPTY;
         }
 
@@ -109,6 +109,19 @@ public class ToolbeltMenu extends AbstractContainerMenu {
             slot.setChanged();
         }
         return copy;
+    }
+
+    /** 取り出し中のアイテムなら、空きスロットより優先して元のスロットへ戻す */
+    private boolean moveToReservedSlot(ItemStack stack) {
+        for (int i = 0; i < totalSize; i++) {
+            if (this.slots.get(i) instanceof ToolbeltSlot slot
+                    && !slot.hasItem()
+                    && slot.isReservedFor(stack)
+                    && this.moveItemStackTo(stack, i, i + 1, false)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
