@@ -11,11 +11,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.fml.loading.FMLPaths;
 import net.scratch221171.simpletoolbelt.Const;
 import net.scratch221171.simpletoolbelt.client.hud.ToolbeltUsageHistory;
+import org.jspecify.annotations.Nullable;
 
+/** ホットキーの割り当て。ワールド(サーバー)ごとに独立して保存する。 */
 public final class ToolbeltKeyMap {
     public record SlotRef(UUID beltId, int slot) {
         public static final Codec<SlotRef> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -24,10 +30,15 @@ public final class ToolbeltKeyMap {
                 .apply(i, SlotRef::new));
     }
 
-    private static final Codec<Map<String, SlotRef>> CODEC = Codec.unboundedMap(Codec.STRING, SlotRef.CODEC);
+    /** ワールド別保存になる前の形式 */
+    private static final Codec<Map<String, SlotRef>> LEGACY_CODEC = Codec.unboundedMap(Codec.STRING, SlotRef.CODEC);
+
+    private static final Codec<Map<String, Map<String, SlotRef>>> CODEC =
+            Codec.unboundedMap(Codec.STRING, LEGACY_CODEC);
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Map<String, SlotRef> BINDINGS = new LinkedHashMap<>();
-    private static boolean loaded = false;
+    /** 現在読み込んでいるワールド。未読み込みならnull */
+    @Nullable private static String loadedWorld = null;
 
     private ToolbeltKeyMap() {}
 
@@ -64,34 +75,71 @@ public final class ToolbeltKeyMap {
         ToolbeltUsageHistory.refresh();
     }
 
+    /** ワールドの出入り時に呼び、次の参照で読み直させる */
+    public static void unload() {
+        BINDINGS.clear();
+        loadedWorld = null;
+    }
+
+    @Nullable private static String currentWorld() {
+        Minecraft mc = Minecraft.getInstance();
+        MinecraftServer local = mc.getSingleplayerServer();
+        if (local != null) {
+            Path root = local.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
+            return "world:" + root.getFileName();
+        }
+        ServerData server = mc.getCurrentServer();
+        if (server == null) return null;
+        // LANとRealmsはアドレスが毎回変わるため、名前で区別する
+        if (server.isLan()) return "lan:" + server.name;
+        if (server.isRealm()) return "realm:" + server.name;
+        return "server:" + server.ip.toLowerCase(Locale.ROOT);
+    }
+
     private static Path path() {
+        return FMLPaths.CONFIGDIR.get().resolve(Const.MOD_ID + "-keymaps.json");
+    }
+
+    private static Path legacyPath() {
         return FMLPaths.CONFIGDIR.get().resolve(Const.MOD_ID + "-keymap.json");
     }
 
     private static void ensureLoaded() {
-        if (loaded) return;
-        loaded = true;
-        Path p = path();
-        if (!Files.exists(p)) return;
+        if (loadedWorld != null) return;
+        String world = currentWorld();
+        if (world == null) return;
+        loadedWorld = world;
+        Map<String, SlotRef> saved = read(path(), CODEC).orElse(Map.of()).get(world);
+        // 旧形式ではどのワールドの割り当てか分からないので、未保存のワールドにはそのまま引き継ぐ
+        if (saved == null) saved = read(legacyPath(), LEGACY_CODEC).orElse(Map.of());
+        saved.forEach((name, ref) -> {
+            try {
+                InputConstants.getKey(name);
+                BINDINGS.put(name, ref);
+            } catch (IllegalArgumentException e) {
+                Const.LOGGER.warn("Ignoring unknown key in keymap: {}", name);
+            }
+        });
+    }
+
+    private static <T> Optional<T> read(Path p, Codec<T> codec) {
+        if (!Files.exists(p)) return Optional.empty();
         try (Reader r = Files.newBufferedReader(p)) {
-            CODEC.parse(JsonOps.INSTANCE, JsonParser.parseReader(r))
-                    .resultOrPartial(err -> Const.LOGGER.error("Failed to load keymap: {}", err))
-                    .ifPresent(m -> m.forEach((name, ref) -> {
-                        try {
-                            InputConstants.getKey(name);
-                            BINDINGS.put(name, ref);
-                        } catch (IllegalArgumentException e) {
-                            Const.LOGGER.warn("Ignoring unknown key in keymap: {}", name);
-                        }
-                    }));
+            return codec.parse(JsonOps.INSTANCE, JsonParser.parseReader(r))
+                    .resultOrPartial(err -> Const.LOGGER.error("Failed to load keymap: {}", err));
         } catch (IOException | JsonParseException e) {
             Const.LOGGER.error("Failed to read keymap", e);
+            return Optional.empty();
         }
     }
 
     private static void save() {
+        if (loadedWorld == null) return;
         try {
-            JsonElement json = CODEC.encodeStart(JsonOps.INSTANCE, BINDINGS).getOrThrow();
+            Map<String, Map<String, SlotRef>> all =
+                    new LinkedHashMap<>(read(path(), CODEC).orElse(Map.of()));
+            all.put(loadedWorld, BINDINGS);
+            JsonElement json = CODEC.encodeStart(JsonOps.INSTANCE, all).getOrThrow();
             Path tmp = path().resolveSibling(path().getFileName() + ".tmp");
             Files.writeString(tmp, GSON.toJson(json));
             Files.move(tmp, path(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);

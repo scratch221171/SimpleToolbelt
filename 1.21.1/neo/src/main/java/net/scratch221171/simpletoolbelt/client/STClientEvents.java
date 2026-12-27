@@ -23,6 +23,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.scratch221171.simpletoolbelt.Const;
 import net.scratch221171.simpletoolbelt.client.gui.ToolbeltRadialMenuScreen;
 import net.scratch221171.simpletoolbelt.client.hud.ToolbeltUsageHistory;
+import net.scratch221171.simpletoolbelt.client.keymap.ToolbeltKeyMap;
 import net.scratch221171.simpletoolbelt.client.network.ClientBeltCache;
 import net.scratch221171.simpletoolbelt.client.tooltip.ToolbeltTooltip;
 import net.scratch221171.simpletoolbelt.common.STUtils;
@@ -103,10 +104,12 @@ public class STClientEvents {
     public static void clearCache(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientBeltCache.clear();
         ToolbeltUsageHistory.clear();
+        ToolbeltKeyMap.unload();
     }
 
     @SubscribeEvent
     public static void onLogin(ClientPlayerNetworkEvent.LoggingIn e) {
+        ToolbeltKeyMap.unload();
         sendClientSettings();
     }
 }
