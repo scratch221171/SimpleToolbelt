@@ -6,8 +6,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.scratch221171.simpletoolbelt.client.platform.STClientPlatform;
 import net.scratch221171.simpletoolbelt.common.network.ScrollToBeltSlotPayload;
+import net.scratch221171.simpletoolbelt.common.network.StowForcedHotbarSlotPayload;
 
 public final class HotbarScrollHandler {
+    private static boolean wasFixedSlotSelected = false;
+
     public static boolean scroll(double deltaX, double deltaY) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
@@ -35,6 +38,7 @@ public final class HotbarScrollHandler {
             return true;
         }
 
+        wasFixedSlotSelected = true;
         // サーバー側で選択枠を変えると、返事を待つ間に進んだスクロールが巻き戻る。先にこちらで選んで伝える
         inv.setSelectedSlot(fixed);
         STClientPlatform.INSTANCE.sendSelectedHotbarSlotToServer();
@@ -46,8 +50,18 @@ public final class HotbarScrollHandler {
 
     public static void onClientTick() {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || player.getInventory().getSelectedSlot() != ToolbeltHudEntries.fixedHotbarIndex()) {
-            ToolbeltHudEntries.forgetLastScrolled();
-        }
+        boolean isFixedSlotSelected =
+                player != null && player.getInventory().getSelectedSlot() == ToolbeltHudEntries.fixedHotbarIndex();
+        if (!isFixedSlotSelected) ToolbeltHudEntries.forgetLastScrolled();
+        if (player != null && wasFixedSlotSelected && !isFixedSlotSelected) returnFixedSlotToolToBelt(player);
+        wasFixedSlotSelected = isFixedSlotSelected;
+    }
+
+    private static void returnFixedSlotToolToBelt(LocalPlayer player) {
+        if (!ToolbeltHudEntries.isScrollAccessEnabled() || player.isSpectator()) return;
+        ToolbeltHudEntries.listHotkeySlotsInBeltOrder(player).stream()
+                .map(entry -> entry.ref().beltId())
+                .distinct()
+                .forEach(beltId -> STClientPlatform.INSTANCE.sendToServer(new StowForcedHotbarSlotPayload(beltId)));
     }
 }

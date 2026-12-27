@@ -85,6 +85,7 @@ The HUD lists the slots that have hotkeys, in belt order, and `HotbarScrollHandl
 
 - Whether a held tool came from a belt is never recorded. `ToolbeltHudEntries` derives the position from the selected hotbar slot and item matching, and uses the last scrolled slot only while awaiting the server or to break ties.
 - The client selects the hotbar slot itself and sends that before `ScrollToBeltSlotPayload`. `ToolbeltItem.equipByScroll` must not send a selected slot back, or it would undo scrolling done in the meantime.
+- When the selection leaves the fixed slot by any means, `HotbarScrollHandler.onClientTick` sends `StowForcedHotbarSlotPayload` and the server returns the tool in that slot to its reserved belt slot. This applies only while scroll access is enabled.
 
 ### Client state
 

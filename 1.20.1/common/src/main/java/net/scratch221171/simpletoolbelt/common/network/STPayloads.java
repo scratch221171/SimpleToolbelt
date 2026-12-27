@@ -22,6 +22,10 @@ public class STPayloads {
         registrar.toServer(
                 ScrollToBeltSlotPayload.class, ScrollToBeltSlotPayload::new, ScrollToBeltSlotPayload::handle);
         registrar.toServer(
+                StowForcedHotbarSlotPayload.class,
+                StowForcedHotbarSlotPayload::new,
+                StowForcedHotbarSlotPayload::handle);
+        registrar.toServer(
                 RequestBeltContentsPayload.class, RequestBeltContentsPayload::new, RequestBeltContentsPayload::handle);
         registrar.toServer(
                 OpenBeltMenuInCreativePayload.class,

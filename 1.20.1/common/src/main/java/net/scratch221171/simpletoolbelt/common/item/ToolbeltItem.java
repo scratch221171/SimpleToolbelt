@@ -210,6 +210,31 @@ public class ToolbeltItem extends Item {
         });
     }
 
+    public static void stowForcedHotbarSlot(ServerPlayer player, UUID beltId) {
+        int hotbarIndex =
+                SyncedClientSettings.ForcedHotbarSlotSettings.get(player).slot() - 1;
+        if (!Inventory.isHotbarSlot(hotbarIndex)) return;
+        STUtils.findBelt(player, beltId).ifPresent(belt -> {
+            ToolbeltContents stored = ToolbeltStorage.get(player.server).resolve(player, beltId, belt);
+            ItemStack tool = player.getInventory().getItem(hotbarIndex);
+            int slot = findEmptySlotReservedFor(stored, tool);
+            if (slot < 0) return;
+
+            player.getInventory().setItem(hotbarIndex, ItemStack.EMPTY);
+            ToolbeltContents result = stored.withCurrent(slot, tool);
+            ToolbeltStorage.update(player, beltId, result);
+            ToolbeltMenu.refreshIfOpen(player, beltId, result);
+        });
+    }
+
+    private static int findEmptySlotReservedFor(ToolbeltContents stored, ItemStack stack) {
+        if (stack.isEmpty()) return -1;
+        for (int i = 0; i < stored.totalSize(); i++) {
+            if (stored.getCurrent(i).isEmpty() && STUtils.isSameItem(stored.getInitial(i), stack)) return i;
+        }
+        return -1;
+    }
+
     /** 「取り出し済みだが戻していない」スロットを全てインベントリから回収する */
     private static ToolbeltContents stowAll(ServerPlayer player, ToolbeltContents stored) {
         boolean stowedAny = false;
@@ -317,12 +342,8 @@ public class ToolbeltItem extends Item {
         ItemStack hand = player.getMainHandItem();
         if (hand.isEmpty()) return stored;
 
-        for (int i = 0; i < stored.totalSize(); i++) {
-            if (STUtils.isSameItem(stored.getInitial(i), hand)
-                    && stored.getCurrent(i).isEmpty()) {
-                return stored.withCurrent(i, hand.copy());
-            }
-        }
+        int reserved = findEmptySlotReservedFor(stored, hand);
+        if (reserved >= 0) return stored.withCurrent(reserved, hand.copy());
 
         Inventory inv = player.getInventory();
         return new MainInventoryInserter(inv, inv.selected).insertAllOrNothing(hand) ? stored : null;

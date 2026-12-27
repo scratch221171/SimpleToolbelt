@@ -145,7 +145,7 @@ public class ClientConfig {
             private static final ConfigEntryBuilder BUILDER = new ConfigEntryBuilder();
 
             public static final ConfigEntry.BooleanEntry SCROLL_ACCESS = BUILDER.comment(
-                            "Treat the HUD as an extension of the hotbar, so that its tools can be reached by scrolling. Requires the HUD to be enabled and forced_hotbar_slot to be set. That hotbar slot is reserved for belt tools and skipped when scrolling.")
+                            "Treat the HUD as an extension of the hotbar, so that its tools can be reached by scrolling. Requires the HUD to be enabled and forced_hotbar_slot to be set. That hotbar slot is reserved for belt tools and skipped when scrolling, and its tool returns to the belt when another hotbar slot is selected.")
                     .define(ConfigID.Client.SCROLL_ACCESS, true);
 
             public static final ConfigEntries ENTRIES = BUILDER.build();

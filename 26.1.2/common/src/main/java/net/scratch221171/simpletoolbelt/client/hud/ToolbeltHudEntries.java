@@ -67,10 +67,14 @@ public final class ToolbeltHudEntries {
                 .map(c -> new Entry(key, ref, c.getInitial(ref.slot()), c.getCurrent(ref.slot())));
     }
 
-    static boolean isScrollAccessActive(List<Entry> entries, Player player) {
+    static boolean isScrollAccessEnabled() {
         return ClientConfig.Appearance.Hud.ENABLED.getAsBoolean()
                 && ClientConfig.Behaviour.Hud.SCROLL_ACCESS.getAsBoolean()
-                && fixedHotbarIndex() >= 0
+                && fixedHotbarIndex() >= 0;
+    }
+
+    static boolean isScrollAccessActive(List<Entry> entries, Player player) {
+        return isScrollAccessEnabled()
                 && !player.isSpectator()
                 && entries.stream().anyMatch(e -> e.canScrollTo(player));
     }

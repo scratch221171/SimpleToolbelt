@@ -29,6 +29,10 @@ public class STPayloads {
         registrar.toServer(
                 ScrollToBeltSlotPayload.TYPE, ScrollToBeltSlotPayload.STREAM_CODEC, ScrollToBeltSlotPayload::handle);
         registrar.toServer(
+                StowForcedHotbarSlotPayload.TYPE,
+                StowForcedHotbarSlotPayload.STREAM_CODEC,
+                StowForcedHotbarSlotPayload::handle);
+        registrar.toServer(
                 RequestBeltContentsPayload.TYPE,
                 RequestBeltContentsPayload.STREAM_CODEC,
                 RequestBeltContentsPayload::handle);
