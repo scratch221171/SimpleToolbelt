@@ -1,6 +1,7 @@
 package net.scratch221171.simpletoolbelt.client;
 
 import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.network.chat.Component;
@@ -16,8 +17,9 @@ public final class ClientBeltActions {
     public static void requestOpenInCreative(Slot slot) {
         if (Minecraft.getInstance().screen instanceof CreativeModeInventoryScreen) {
             // クリエインベントリで初期化前に開かれないように
-            if (slot.getItem().has(STDataComponents.BELT_ID.get())) {
-                STClientPlatform.INSTANCE.sendToServer(new OpenBeltMenuInCreativePayload(slot.getContainerSlot()));
+            UUID beltId = slot.getItem().get(STDataComponents.BELT_ID.get());
+            if (beltId != null) {
+                STClientPlatform.INSTANCE.sendToServer(new OpenBeltMenuInCreativePayload(beltId));
             } else {
                 // 謝罪
                 Optional.ofNullable(Minecraft.getInstance().player)

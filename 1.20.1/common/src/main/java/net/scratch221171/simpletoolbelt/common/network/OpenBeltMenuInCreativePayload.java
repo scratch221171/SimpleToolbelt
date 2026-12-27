@@ -1,30 +1,22 @@
 package net.scratch221171.simpletoolbelt.common.network;
 
+import java.util.UUID;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
+import net.scratch221171.simpletoolbelt.common.STUtils;
 import net.scratch221171.simpletoolbelt.common.item.ToolbeltItem;
 
-public record OpenBeltMenuInCreativePayload(int slot) implements STPayload {
+public record OpenBeltMenuInCreativePayload(UUID beltId) implements STPayload {
     public OpenBeltMenuInCreativePayload(FriendlyByteBuf buffer) {
-        this(buffer.readVarInt());
+        this(buffer.readUUID());
     }
 
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeVarInt(slot);
+        buffer.writeUUID(beltId);
     }
 
     public static void handle(OpenBeltMenuInCreativePayload payload, ServerPlayer player) {
-        int slot = payload.slot();
-        Inventory inv = player.getInventory();
-        if (slot < 0 || slot >= inv.getContainerSize()) {
-            return;
-        }
-        ItemStack beltStack = inv.getItem(slot);
-        if (beltStack.getItem() instanceof ToolbeltItem) {
-            ToolbeltItem.openMenuNextTick(player, beltStack);
-        }
+        STUtils.findBelt(player, payload.beltId()).ifPresent(belt -> ToolbeltItem.openMenuNextTick(player, belt));
     }
 }
