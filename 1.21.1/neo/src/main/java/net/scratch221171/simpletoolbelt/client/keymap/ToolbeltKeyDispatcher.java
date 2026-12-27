@@ -9,7 +9,7 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.scratch221171.simpletoolbelt.Const;
 import net.scratch221171.simpletoolbelt.client.gui.ToolbeltRadialMenuScreen;
-import net.scratch221171.simpletoolbelt.client.hud.ToolbeltUsageHistory;
+import net.scratch221171.simpletoolbelt.client.hud.ToolbeltHudEntries;
 import net.scratch221171.simpletoolbelt.common.network.SelectBeltSlotPayload;
 import org.lwjgl.glfw.GLFW;
 
@@ -31,9 +31,7 @@ public final class ToolbeltKeyDispatcher {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && (mc.screen == null || mc.screen instanceof ToolbeltRadialMenuScreen)) {
             ToolbeltKeyMap.get(key).ifPresent(ref -> {
-                if (ref.slot() != SelectBeltSlotPayload.STOW_INDEX) {
-                    ToolbeltUsageHistory.add(key);
-                }
+                ToolbeltHudEntries.forgetLastScrolled();
                 PacketDistributor.sendToServer(new SelectBeltSlotPayload(ref.beltId(), ref.slot()));
             });
         }

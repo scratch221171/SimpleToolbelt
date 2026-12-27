@@ -198,6 +198,30 @@ public class ToolbeltItem extends Item {
         });
     }
 
+    public static void equipByScroll(ServerPlayer player, UUID beltId, int slot) {
+        STUtils.findBelt(player, beltId).ifPresent(belt -> {
+            ToolbeltContents stored = ToolbeltStorage.get(player.server).resolve(player, beltId, belt);
+            if (slot < 0 || slot >= stored.totalSize()) return;
+
+            Component failed = Component.translatable(Const.LangKey.Item.INVENTORY_FULL);
+            ItemStack current = stored.getCurrent(slot);
+            ItemStack initial = stored.getInitial(slot);
+            ToolbeltContents result;
+            if (!current.isEmpty()) {
+                if (current.getItem() instanceof MenuOpenerItem) return;
+                result = takeOut(player, stored, slot, current, failed, true);
+            } else if (!initial.isEmpty()) {
+                result = findAndEquip(player, stored, initial, failed, true);
+            } else {
+                return;
+            }
+            if (result == null) return;
+
+            ToolbeltStorage.update(player, beltId, result);
+            ToolbeltMenu.refreshIfOpen(player, beltId, result);
+        });
+    }
+
     /** 「取り出し済みだが戻していない」スロットを全てインベントリから回収する */
     private static ToolbeltContents stowAll(ServerPlayer player, ToolbeltContents stored) {
         boolean stowedAny = false;
@@ -217,7 +241,7 @@ public class ToolbeltItem extends Item {
             ServerPlayer player, ToolbeltContents stored, int slot, Component failed) {
         ItemStack current = stored.getCurrent(slot);
         if (!current.isEmpty()) {
-            return takeOut(player, stored, slot, current, failed);
+            return takeOut(player, stored, slot, current, failed, false);
         }
 
         ItemStack initial = stored.getInitial(slot);
@@ -230,36 +254,43 @@ public class ToolbeltItem extends Item {
                 playSound(player, SoundEvents.BUNDLE_INSERT);
                 yield stored;
             }
-            case FIND_AND_EQUIP -> findAndEquip(player, stored, initial, failed);
+            case FIND_AND_EQUIP -> findAndEquip(player, stored, initial, failed, false);
         };
     }
 
     /** 取り出し */
     @Nullable private static ToolbeltContents takeOut(
-            ServerPlayer player, ToolbeltContents stored, int slot, ItemStack current, Component failed) {
+            ServerPlayer player,
+            ToolbeltContents stored,
+            int slot,
+            ItemStack current,
+            Component failed,
+            boolean byScroll) {
         if (current.getItem() instanceof MenuOpenerItem) {
             MenuOpenerItem.use((ServerLevel) player.level(), player, current);
             return stored;
         }
 
         int originalSelected = player.getInventory().selected;
-        applyForcedHotbarSlot(player);
+        if (!byScroll) applyForcedHotbarSlot(player);
 
         ToolbeltContents next = stashMainHand(player, stored);
         if (next == null) {
-            player.getInventory().selected = originalSelected;
-            player.connection.send(new ClientboundSetCarriedItemPacket(originalSelected));
+            if (!byScroll) {
+                player.getInventory().selected = originalSelected;
+                player.connection.send(new ClientboundSetCarriedItemPacket(originalSelected));
+            }
             player.displayClientMessage(failed, true);
             return null;
         }
 
         player.setItemInHand(InteractionHand.MAIN_HAND, current.copy());
-        playSound(player, SoundEvents.BUNDLE_REMOVE_ONE);
+        if (!byScroll) playSound(player, SoundEvents.BUNDLE_REMOVE_ONE);
         return next.withCurrent(slot, ItemStack.EMPTY);
     }
 
     @Nullable private static ToolbeltContents findAndEquip(
-            ServerPlayer player, ToolbeltContents stored, ItemStack initial, Component failed) {
+            ServerPlayer player, ToolbeltContents stored, ItemStack initial, Component failed, boolean byScroll) {
         // すでに持っているなら何もしない
         if (STUtils.isSameItem(initial, player.getMainHandItem())) return stored;
 
@@ -268,7 +299,7 @@ public class ToolbeltItem extends Item {
         if (found < 0) return stored;
 
         // メインハンドが変わる
-        applyForcedHotbarSlot(player);
+        if (!byScroll) applyForcedHotbarSlot(player);
 
         // 移動先に既に目的のアイテムがあるなら完了
         if (STUtils.isSameItem(initial, player.getMainHandItem())) return stored;
@@ -285,7 +316,7 @@ public class ToolbeltItem extends Item {
         }
 
         player.setItemInHand(InteractionHand.MAIN_HAND, foundStack);
-        playSound(player, SoundEvents.BUNDLE_REMOVE_ONE);
+        if (!byScroll) playSound(player, SoundEvents.BUNDLE_REMOVE_ONE);
         return next;
     }
 

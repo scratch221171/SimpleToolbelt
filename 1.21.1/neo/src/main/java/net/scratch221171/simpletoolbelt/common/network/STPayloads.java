@@ -16,6 +16,8 @@ public class STPayloads {
         registrar.playToServer(
                 SelectBeltSlotPayload.TYPE, SelectBeltSlotPayload.STREAM_CODEC, SelectBeltSlotPayload::handleSelect);
         registrar.playToServer(
+                ScrollToBeltSlotPayload.TYPE, ScrollToBeltSlotPayload.STREAM_CODEC, ScrollToBeltSlotPayload::handle);
+        registrar.playToServer(
                 RequestBeltContentsPayload.TYPE,
                 RequestBeltContentsPayload.STREAM_CODEC,
                 RequestBeltContentsPayload::requestBeltContent);

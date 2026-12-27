@@ -7,6 +7,9 @@
        "AbstractContainerMenuMixin",
        "ItemCombinerMenuMixin"
   ],
+  "client": [
+       "MultiPlayerGameModeInvoker"
+  ],
   "injectors": {
     "defaultRequire": 1
   },

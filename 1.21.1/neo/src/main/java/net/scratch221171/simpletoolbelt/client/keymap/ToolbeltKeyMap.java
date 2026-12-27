@@ -18,7 +18,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.fml.loading.FMLPaths;
 import net.scratch221171.simpletoolbelt.Const;
-import net.scratch221171.simpletoolbelt.client.hud.ToolbeltUsageHistory;
 import org.jspecify.annotations.Nullable;
 
 /** ホットキーの割り当て。ワールド(サーバー)ごとに独立して保存する。 */
@@ -47,6 +46,13 @@ public final class ToolbeltKeyMap {
         return Optional.ofNullable(BINDINGS.get(key.getName()));
     }
 
+    public static List<Map.Entry<InputConstants.Key, SlotRef>> entries() {
+        ensureLoaded();
+        return BINDINGS.entrySet().stream()
+                .map(e -> Map.entry(InputConstants.getKey(e.getKey()), e.getValue()))
+                .toList();
+    }
+
     public static Optional<InputConstants.Key> getKey(UUID beltId, int slot) {
         ensureLoaded();
         SlotRef target = new SlotRef(beltId, slot);
@@ -64,7 +70,6 @@ public final class ToolbeltKeyMap {
         BINDINGS.values().removeIf(ref::equals);
         BINDINGS.put(key.getName(), ref);
         save();
-        ToolbeltUsageHistory.refresh();
     }
 
     public static void unbind(UUID beltId, int slot) {
@@ -72,7 +77,6 @@ public final class ToolbeltKeyMap {
         if (BINDINGS.values().removeIf(new SlotRef(beltId, slot)::equals)) {
             save();
         }
-        ToolbeltUsageHistory.refresh();
     }
 
     /** ワールドの出入り時に呼び、次の参照で読み直させる */

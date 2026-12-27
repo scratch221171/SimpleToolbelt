@@ -10,11 +10,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.scratch221171.simpletoolbelt.client.gui.GhostItemRenderer;
 import net.scratch221171.simpletoolbelt.client.gui.ToolbeltRadialMenuScreen;
-import net.scratch221171.simpletoolbelt.client.keymap.ToolbeltKeyMap;
-import net.scratch221171.simpletoolbelt.client.network.ClientBeltCache;
 import net.scratch221171.simpletoolbelt.common.STUtils;
 import net.scratch221171.simpletoolbelt.common.item.MenuOpenerItem;
-import net.scratch221171.simpletoolbelt.common.network.SelectBeltSlotPayload;
 import net.scratch221171.simpletoolbelt.config.ClientConfig;
 import org.jspecify.annotations.NonNull;
 
@@ -22,6 +19,9 @@ public final class ToolbeltHudLayer implements LayeredDraw.Layer {
     public static final ResourceLocation ID = STUtils.id("toolbelt_hud");
     private static final int ITEM = 16;
     private static final int PITCH = 21;
+    private static final int HOTBAR_SLOT = 20;
+    private static final int ABOVE_ITEM_DECORATIONS_Z = 300;
+    private static final int SKIPPED_SLOT_COLOR = 0xB0000000;
 
     @Override
     public void render(@NonNull GuiGraphics g, @NonNull DeltaTracker delta) {
@@ -30,12 +30,13 @@ public final class ToolbeltHudLayer implements LayeredDraw.Layer {
         if (player == null || mc.options.hideGui || mc.screen instanceof ToolbeltRadialMenuScreen) return;
         if (!ClientConfig.Appearance.Hud.ENABLED.getAsBoolean()) return;
 
-        var entries = ToolbeltUsageHistory.getRecentKeys(
-                ClientConfig.Appearance.Hud.LENGTH.getAsInt(), k -> ToolbeltKeyMap.get(k)
-                        .filter(r -> r.slot() != SelectBeltSlotPayload.STOW_INDEX)
-                        .flatMap(r -> ClientBeltCache.read(r.beltId()))
-                        .isPresent());
+        var entries = ToolbeltHudEntries.listHotkeySlotsInBeltOrder(player);
         if (entries.isEmpty()) return;
+        int highlighted = ToolbeltHudEntries.highlightedIndex(entries, player);
+
+        if (ToolbeltHudEntries.isScrollAccessActive(entries, player)) {
+            dimSlotSkippedByScroll(g, player);
+        }
 
         // ホットバー左端: w/2 - 91, オフハンド: 29
         int right = g.guiWidth() / 2 - 91 - 29 - 7 + ClientConfig.Appearance.Hud.X_OFFSET.getAsInt();
@@ -43,22 +44,11 @@ public final class ToolbeltHudLayer implements LayeredDraw.Layer {
 
         var pose = g.pose();
         for (int i = 0; i < entries.size(); i++) {
-            var key = entries.get(i);
-            var refOpt = ToolbeltKeyMap.get(key);
-            if (refOpt.isEmpty()) continue;
-            var ref = refOpt.get();
-            if (ref.slot() == SelectBeltSlotPayload.STOW_INDEX) return;
-
-            var contentsOpt = ClientBeltCache.read(ref.beltId()); // optional
-            if (contentsOpt.isEmpty()) continue;
-            var initStack = contentsOpt.get().getInitial(ref.slot());
-            var curStack = contentsOpt.get().getCurrent(ref.slot());
+            var entry = entries.get(i);
+            var initStack = entry.initial();
+            var curStack = entry.current();
 
             int x = right - (entries.size() - i) * PITCH + 3; // +3: 枠の左端からアイテム原点まで
-
-            boolean isSelected = !initStack.isEmpty()
-                    && curStack.isEmpty()
-                    && STUtils.isSameItem(initStack, player.getMainHandItem());
 
             pose.pushPose();
             pose.translate(x, y, 0);
@@ -99,7 +89,7 @@ public final class ToolbeltHudLayer implements LayeredDraw.Layer {
                 g.renderItemDecorations(mc.font, displayStack, 0, 0);
             }
 
-            if (isSelected) {
+            if (i == highlighted) {
                 g.blit(
                         ToolbeltRadialMenuScreen.SELECTED_FRAME_SPRITE,
                         -(24 - ITEM) / 2,
@@ -112,9 +102,18 @@ public final class ToolbeltHudLayer implements LayeredDraw.Layer {
                         24);
             }
 
-            ToolbeltRadialMenuScreen.renderKeyLabel(g, mc, key.getDisplayName(), 0, 0);
+            ToolbeltRadialMenuScreen.renderKeyLabel(g, mc, entry.key().getDisplayName(), 0, 0);
             pose.popPose();
             RenderSystem.disableBlend();
         }
+    }
+
+    private static void dimSlotSkippedByScroll(GuiGraphics g, Player player) {
+        int fixed = ToolbeltHudEntries.fixedHotbarIndex();
+        if (player.getInventory().selected == fixed) return;
+
+        int x = g.guiWidth() / 2 - 90 + fixed * HOTBAR_SLOT;
+        int y = g.guiHeight() - 21;
+        g.fill(x, y, x + HOTBAR_SLOT, y + HOTBAR_SLOT, ABOVE_ITEM_DECORATIONS_Z, SKIPPED_SLOT_COLOR);
     }
 }

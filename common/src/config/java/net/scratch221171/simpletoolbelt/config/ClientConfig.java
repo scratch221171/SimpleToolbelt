@@ -65,16 +65,16 @@ public class ClientConfig {
             private static final ConfigEntryBuilder BUILDER = new ConfigEntryBuilder();
 
             public static final ConfigEntry.BooleanEntry ENABLED = BUILDER.comment(
-                            "A list of tools recently used that have hotkeys assigned to them.")
+                            "Shows the belt slots that have hotkeys assigned to them, in belt order.")
                     .define(ConfigID.Client.ENABLED, true);
 
             public static final ConfigEntry.IntEntry X_OFFSET = BUILDER.define(ConfigID.Client.X_OFFSET, 0);
 
             public static final ConfigEntry.IntEntry Y_OFFSET = BUILDER.define(ConfigID.Client.Y_OFFSET, 0);
 
-            public static final ConfigEntry.DoubleEntry DAMPING_RATIO = BUILDER.comment(
-                            "A constant used to sort tools by how recently they were used. The closer the value is to 0, the more weight is given to recent usage.")
-                    .defineInRange(ConfigID.Client.DAMPING_RATIO, 0.97, 0, 1);
+            public static final ConfigEntry.BooleanEntry SCROLL_ACCESS = BUILDER.comment(
+                            "Treat the HUD as an extension of the hotbar, so that its tools can be reached by scrolling. Requires the HUD to be enabled and forced_hotbar_slot to be set. That hotbar slot is reserved for belt tools and skipped when scrolling.")
+                    .define(ConfigID.Client.SCROLL_ACCESS, true);
 
             public static final ConfigEntry.IntEntry LENGTH =
                     BUILDER.defineInRange(ConfigID.Client.LENGTH, 3, 1, Integer.MAX_VALUE);
@@ -106,7 +106,7 @@ public class ClientConfig {
 
             public static final ConfigEntry.IntEntry FORCED_HOTBAR_SLOT = BUILDER.comment(
                             "Moves the selected hotbar slot to the specified position when switching tools. 0 = disabled")
-                    .defineInRange(ConfigID.Client.FORCED_HOTBAR_SLOT, 0, 0, 9);
+                    .defineInRange(ConfigID.Client.FORCED_HOTBAR_SLOT, 9, 0, 9);
 
             public static final ConfigEntry.EnumEntry<AlreadyTakenOutMode> ALREADY_TAKEN_OUT = BUILDER.comment(
                             "What happens when an item in a slot selected via the radial menu or a hotkey has already been extracted.")

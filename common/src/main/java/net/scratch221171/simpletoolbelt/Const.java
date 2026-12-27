@@ -38,6 +38,7 @@ public final class Const {
         public static final class Payload {
 
             public static final String SELECT_BELT_SLOT = "select_belt_slot";
+            public static final String SCROLL_TO_BELT_SLOT = "scroll_to_belt_slot";
             public static final String REQUEST_BELT_CONTENTS = "request_belt_contents";
             public static final String OPEN_BELT_MENU_IN_CREATIVE = "open_belt_menu_in_creative";
             public static final String SYNC_BELT_CONTENTS = "sync_belt_contents";
