@@ -1,0 +1,78 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Simple Toolbelt is a NeoForge 1.21.1 mod: a toolbelt item whose tools are switched from a radial menu or hotkeys, with each tool returning to its own slot. Curios is an optional integration.
+
+## Commands
+
+```bash
+./gradlew :1.21.1-neo:build        # build the mod (jar in 1.21.1/neo/build/libs)
+./gradlew :1.21.1-neo:compileJava  # quick compile check
+./gradlew :1.21.1-neo:runClient    # launch the game with the mod
+./gradlew :1.21.1-neo:runServer
+./gradlew :1.21.1-neo:runData      # regenerate 1.21.1/neo/src/generated/resources
+./gradlew spotlessApply            # format Java (palantirJavaFormat); spotlessCheck to verify
+./gradlew -p buildSrc test         # test for the Gradle conventions (only needed when buildSrc changes)
+```
+
+- The mod itself has no automated tests; verify behaviour in `runClient`. `runGameTestServer` does not exist for 1.21.1.
+- `build` does not run Spotless. CI does not run it either, but it does check `.editorconfig` (LF, UTF-8, final newline).
+- A first build has to set up Minecraft and takes several minutes.
+
+## Repository layout
+
+The repo is derived from the multi-version template `Meatwo310/custom-mdk`. Only the projects enabled in `settings.gradle.kts` are built: `common`, `1.21.1-common` and `1.21.1-neo`. The other version/loader directories (including `1.21.1/fabric` and `1.21.1/forge`) are unported template code using the `examplemod` package; ignore them unless porting.
+
+- `common/`: code independent of the Minecraft version (`Const`, config declarations and framework). No Minecraft classes here.
+- `1.21.1/common/`: Minecraft-dependent, loader-independent code.
+- `1.21.1/neo/`: almost all of the mod.
+- Besides `src/main` there are `src/config` (config code) and `src/configClient` (config screen) source sets.
+- `buildSrc/`: Gradle convention plugins. Mod metadata values live in the root `gradle.properties`, dependency versions in each subproject's `gradle.properties`, and the mod version in `version.txt` (bumped by the Release workflow).
+
+`docs/` is maintained by the upstream template; avoid editing it, as changes conflict on template merges. `docs/mdk/` is useful reference, especially `config-api.md` and `change-recipes.md` (its `net.meatwo310` paths mostly correspond to `net.scratch221171` here).
+
+## Architecture
+
+### Belt contents live on the server, not in the item
+
+A belt `ItemStack` carries only a UUID (`BELT_ID`) and `EXTRA_PAGES`. Contents are in `ToolbeltStorage`, a `SavedData` on the overworld keyed by that UUID. Stacks with the same UUID therefore share contents, which the netherite clone recipe and `/simpletoolbelt restore <uuid>` rely on.
+
+- `ensureId` assigns the UUID; `resolve` grows the contents to the size the stack requires. Contents never shrink.
+- Write through `ToolbeltStorage.update`, not `set`, so that the player and anyone else viewing the belt are synced.
+
+### `initial` and `current`
+
+`ToolbeltContents` is an immutable pair of equally sized lists. `initial[i]` is the item the slot is reserved for; `current[i]` is what is in it now. `initial` set with `current` empty means "taken out", and the matching item may be returned there. Clicking such an empty slot in the menu clears the reservation.
+
+Matching uses `STCommonUtils.isSameItem` (item type and display name, not all components), so a tool still matches after its durability changes.
+
+### Selecting a tool
+
+The radial menu and hotkeys send `SelectBeltSlotPayload` (slot `-1` = stow all); auto-switch (`STEvents.onLeftClickBlock`, needs the Handy enchantment) starts on the server. All end in `ToolbeltItem.applySelection`, which stashes the main-hand item into its reserved slot or the inventory, equips the new tool, then updates storage and any open menu. Failure paths must leave every item where it was; item loss has been a real bug here.
+
+`ToolbeltMenu` works on a copy of the contents: `writeBack` saves menu edits to storage, and `applyExternalUpdate` pulls storage changes in with `suppressWriteBack` set to avoid a loop. Keep both directions in mind when changing either side.
+
+### Client state
+
+- `ClientBeltCache` holds synced contents for tooltips, HUD and screens; reading it also sends a throttled refresh request.
+- Client config that affects server logic (auto-switch condition, forced hotbar slot, already-taken-out mode) is sent by payload on login and config reload, and kept per player in `SyncedClientSettings`. A new setting of this kind needs a payload, registration in `STPayloads`, a `SyncedClientSettings` entry (including `remove`), and a send in `SimpleToolbeltClient.sendClientSettings`.
+- Common code must not load client classes on a dedicated server; see the lambda kept for this purpose in `STPayloads`.
+
+### Menu Opener
+
+`MenuOpenerItem` wraps a block item and opens that block's menu without the block being placed. `WrapperMenuFlag` marks such menus, and the two mixins bypass `stillValid` only for them. The interface must stay outside the `mixin` package.
+
+### Config
+
+Entries are declared in `ClientConfig` / `ServerConfig` with keys in `ConfigID`. Entries needing Minecraft classes go in `VersionedClientConfig` (in `1.21.1/common`), which `VersionedModConfigs` merges into the client config.
+
+### Resources and translations
+
+Do not hand-edit `src/generated/resources`; change the providers in the `datagen` package and run `runData`. IDs and translation keys are constants in `Const`. Add new strings to both `STEnglishLangProvider` and `STJapaneseLangProvider`.
+
+Exception: `zh_tw.json` is a community translation with no provider. It is hand-edited in `1.21.1/neo/src/main/resources/assets/simpletoolbelt/lang/`; do not put it in the generated directory.
+
+## Commits
+
+Use Conventional Commits in English (`feat: ...`, `fix: ...`). `feat`, `fix`, `perf` and breaking changes appear in the release notes, and the types drive the automatic version bump. `mdk` is reserved for template changes.
