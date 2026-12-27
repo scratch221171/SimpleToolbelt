@@ -41,33 +41,25 @@ public final class STUtils {
     }
 
     public static Optional<ItemStack> findAnyBelt(Player player) {
-        return findBelt(player, stack -> true, stack -> true);
+        return findAnyBeltWithCondition(player, stack -> true);
     }
 
     public static Optional<ItemStack> findAnyBeltWithCondition(Player player, Predicate<ItemStack> filter) {
-        return findBelt(player, stack -> true, filter);
+        ItemStack mainhand = player.getMainHandItem();
+        if (mainhand.getItem() instanceof ToolbeltItem && filter.test(mainhand)) return Optional.of(mainhand);
+        return STPlatform.INSTANCE.findBeltInAccessorySlots(player, filter).or(() -> {
+            Inventory inv = player.getInventory();
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                ItemStack stack = inv.getItem(i);
+                if (stack.getItem() instanceof ToolbeltItem && filter.test(stack)) {
+                    return Optional.of(stack);
+                }
+            }
+            return Optional.empty();
+        });
     }
 
     public static Optional<ItemStack> findBelt(Player player, UUID id) {
-        Predicate<ItemStack> hasId = stack -> id.equals(stack.get(STDataComponents.BELT_ID.get()));
-        return findBelt(player, hasId, hasId);
-    }
-
-    private static Optional<ItemStack> findBelt(
-            Player player, Predicate<ItemStack> accessoryFilter, Predicate<ItemStack> inventoryFilter) {
-        ItemStack mainhand = player.getMainHandItem();
-        if (mainhand.getItem() instanceof ToolbeltItem && inventoryFilter.test(mainhand)) return Optional.of(mainhand);
-        return STPlatform.INSTANCE
-                .findBeltInAccessorySlots(player, accessoryFilter)
-                .or(() -> {
-                    Inventory inv = player.getInventory();
-                    for (int i = 0; i < inv.getContainerSize(); i++) {
-                        ItemStack stack = inv.getItem(i);
-                        if (stack.getItem() instanceof ToolbeltItem && inventoryFilter.test(stack)) {
-                            return Optional.of(stack);
-                        }
-                    }
-                    return Optional.empty();
-                });
+        return findAnyBeltWithCondition(player, stack -> id.equals(stack.get(STDataComponents.BELT_ID.get())));
     }
 }
