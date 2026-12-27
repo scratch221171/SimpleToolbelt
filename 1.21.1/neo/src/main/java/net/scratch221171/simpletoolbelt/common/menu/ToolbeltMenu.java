@@ -179,7 +179,8 @@ public class ToolbeltMenu extends AbstractContainerMenu {
         try {
             for (int i = 0; i < totalSize; i++) {
                 ItemStack fresh = contents.getCurrent(i);
-                if (!ItemStack.isSameItemSameComponents(beltContainer.getItem(i), fresh)) {
+                // 個数の変化も反映しないと、複数人で開いた時に増殖する
+                if (!ItemStack.matches(beltContainer.getItem(i), fresh)) {
                     beltContainer.setItem(i, fresh.copy());
                 }
             }
