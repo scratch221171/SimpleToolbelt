@@ -1,9 +1,10 @@
 package net.scratch221171.simpletoolbelt.client.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
+import java.util.OptionalInt;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -13,7 +14,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.scratch221171.simpletoolbelt.Const;
 import net.scratch221171.simpletoolbelt.client.keymap.ToolbeltKeyMap;
@@ -21,164 +22,151 @@ import net.scratch221171.simpletoolbelt.client.platform.STClientPlatform;
 import net.scratch221171.simpletoolbelt.common.menu.ToolbeltMenu;
 import net.scratch221171.simpletoolbelt.common.network.SelectBeltSlotPayload;
 import net.scratch221171.simpletoolbelt.common.storage.ToolbeltContents;
-import org.jspecify.annotations.NonNull;
 import org.lwjgl.glfw.GLFW;
 
-public class KeyMapScreen extends Screen {
+public class KeyMapScreen extends RadialBeltScreen {
 
     private static final int NONE = Integer.MIN_VALUE;
     private static final int STOW_SLOT = SelectBeltSlotPayload.STOW_INDEX;
-    private static final int STOW_GAP = 14;
-    private static final int CELL_W = 26, CELL_H = 30, GAP = 2;
-    private static final int COL_W = CELL_W + GAP, ROW_H = CELL_H + GAP * 2;
-    private static final int HEADER = 28, FOOTER = 24;
+    private static final int LISTENING_HIGHLIGHT_COLOR = 0x50FFFF55;
+    private static final int TITLE_Y = 10;
+    private static final int STOW_ICON_SIZE = 12;
+    private static final int STOW_ICON_GAP = 28;
+    private static final int STOW_ICON_MIN_X = 36;
+    private static final int TOOLTIP_WIDTH = 170;
 
     private final Screen parent;
     private final ToolbeltMenu menu;
     private int listening = NONE;
-    private int scrollRow = 0;
 
     public KeyMapScreen(Screen parent, ToolbeltMenu menu) {
-        super(Component.translatable(Const.LangKey.Screen.KEYMAP_TITLE));
+        super(Component.translatable(Const.LangKey.Screen.KEYMAP_TITLE), menu.getBeltId());
         this.parent = parent;
         this.menu = menu;
     }
 
     @Override
-    protected void init() {
-        super.init();
-        scrollRow = Mth.clamp(scrollRow, 0, maxScroll());
-    }
-
-    private int visibleRows() {
-        return Math.clamp(menu.getTotalPages(), 1, (height - HEADER - FOOTER) / ROW_H);
-    }
-
-    private int maxScroll() {
-        return Math.max(0, menu.getTotalPages() - visibleRows());
-    }
-
-    private int gridLeft() {
-        return (width - (menu.getPageSize() * COL_W - GAP)) / 2;
-    }
-
-    private int stowX() {
-        return gridLeft() - STOW_GAP * 2 - CELL_W;
-    }
-
-    /** マウス位置のセル → スロット番号（なければNONE） */
-    private int cellAt(double mx, double my) {
-
-        int ix = Mth.floor(mx), iy = Mth.floor(my);
-        if (ix >= stowX() && ix < stowX() + CELL_W && iy >= HEADER && iy < HEADER + CELL_H) {
-            return STOW_SLOT;
-        }
-        int rx = ix - gridLeft(), ry = iy - HEADER;
-        if (rx < 0 || ry < 0) return NONE;
-        int col = rx / COL_W, row = ry / ROW_H;
-        if (col >= menu.getPageSize() || row >= visibleRows()) return NONE;
-        if (rx % COL_W >= CELL_W || ry % ROW_H >= CELL_H) return NONE;
-        int slot = (scrollRow + row) * menu.getPageSize() + col;
-        return slot < menu.getClientContents().totalSize() ? slot : NONE;
+    protected OptionalInt findPageSize(Player player) {
+        return OptionalInt.of(menu.getPageSize());
     }
 
     @Override
-    public void render(@NonNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
-        g.drawCenteredString(font, title, width / 2, 10, 0xFFFFFF);
+    protected Optional<ToolbeltContents> readContents() {
+        return Optional.of(menu.getClientContents());
+    }
 
-        ToolbeltContents contents = menu.getClientContents();
-        UUID beltId = menu.getBeltId();
-        int hovered = cellAt(mouseX, mouseY);
+    @Override
+    protected boolean showsUnusedSlots() {
+        return true;
+    }
 
-        for (int r = 0; r < visibleRows(); r++) {
-            int page = scrollRow + r;
-            int y = HEADER + r * ROW_H;
-            g.drawString(font, String.valueOf(page + 1), gridLeft() - 15, y + CELL_H / 2 - 4, 0xAAAAAA, false);
-            for (int c = 0; c < menu.getPageSize(); c++) {
-                int slot = page * menu.getPageSize() + c;
-                int x = gridLeft() + c * COL_W;
-                renderCell(g, x, y, slot, hovered, beltId);
+    @Override
+    protected boolean isHoverLocked() {
+        return isListening();
+    }
 
-                ItemStack stack = contents.getInitial(slot);
-                if (!stack.isEmpty()) {
-                    g.renderItem(stack, x + 5, y + 3);
-                }
-            }
+    private boolean isListening() {
+        return listening != NONE;
+    }
+
+    @Override
+    protected int highlightColor() {
+        return isListening() ? LISTENING_HIGHLIGHT_COLOR : super.highlightColor();
+    }
+
+    @Override
+    protected Optional<Component> centerText() {
+        return isListening()
+                ? Optional.of(Component.translatable(Const.LangKey.Screen.KEYMAP_PRESS_KEY)
+                        .withStyle(ChatFormatting.YELLOW))
+                : super.centerText();
+    }
+
+    @Override
+    protected Optional<Component> keyLabel(int slot) {
+        Optional<InputConstants.Key> key = ToolbeltKeyMap.getKey(beltId, slot);
+        MutableComponent name = key.map(k -> k.getDisplayName().copy())
+                .orElse(Component.empty())
+                .withStyle(ChatFormatting.WHITE);
+        if (slot == listening) {
+            return Optional.of(Component.literal("> ")
+                    .append(name.withStyle(ChatFormatting.UNDERLINE))
+                    .append(" <")
+                    .withStyle(ChatFormatting.YELLOW));
         }
+        return key.map(k -> conflicts(k).isEmpty()
+                ? name
+                : Component.literal("[ ").append(name).append(" ]").withStyle(ChatFormatting.RED));
+    }
 
-        renderCell(g, stowX(), HEADER, STOW_SLOT, hovered, beltId);
-        g.blit(ToolbeltScreen.STOW, stowX() + 7, HEADER + 5, 0, 0, 12, 12, 12, 12);
+    private int stowIconX() {
+        return Math.max(STOW_ICON_MIN_X, (int) (centerX() - stowThreshold()) - STOW_ICON_GAP - ICON_SIZE);
+    }
 
-        g.drawCenteredString(
-                font,
-                Component.translatable(Const.LangKey.Screen.KEYMAP_HINT).withStyle(ChatFormatting.GRAY),
-                width / 2,
-                height - FOOTER + 8,
-                0);
+    private int stowIconY() {
+        return centerY() - ICON_SIZE / 2;
+    }
 
-        if (hovered != NONE) {
-            List<KeyMapping> hits = ToolbeltKeyMap.getKey(beltId, hovered)
-                    .map(KeyMapScreen::conflicts)
-                    .orElse(List.of());
-            if (!hits.isEmpty()) {
-                Component tip = Component.translatable("controls.keybinds.duplicateKeybinds", conflictNames(hits))
-                        .withStyle(ChatFormatting.RED);
-                g.renderTooltip(font, font.split(tip, 170), mouseX, mouseY); // 170 は Tooltip の既定幅
-                return;
-            }
-        }
+    @Override
+    protected boolean isInStowZone(double mouseX, double mouseY) {
+        boolean isOverStowIcon = mouseX >= stowIconX()
+                && mouseX < stowIconX() + ICON_SIZE
+                && mouseY >= stowIconY()
+                && mouseY < stowIconY() + ICON_SIZE;
+        return isOverStowIcon || super.isInStowZone(mouseX, mouseY);
+    }
 
-        if (hovered >= 0) {
-            ItemStack stack = contents.getInitial(hovered);
-            if (!stack.isEmpty()) {
-                g.renderTooltip(font, stack, mouseX, mouseY);
-            }
-        } else if (hovered == STOW_SLOT) {
-            g.renderTooltip(
-                    font, Component.translatable(Const.LangKey.Screen.RADIAL_MENU_TOOLTIP_STOW_ALL), mouseX, mouseY);
+    @Override
+    protected void renderForeground(GuiGraphics g, int mouseX, int mouseY) {
+        g.drawCenteredString(font, title, centerX(), TITLE_Y, 0xFFFFFF);
+        renderStowIcon(g);
+        if (!isListening()) {
+            hoveredSlot()
+                    .ifPresent(slot -> g.renderTooltip(
+                            font,
+                            tooltipLines(slot).stream()
+                                    .flatMap(line -> font.split(line, TOOLTIP_WIDTH).stream())
+                                    .toList(),
+                            mouseX,
+                            mouseY));
         }
     }
 
-    private void renderCell(GuiGraphics g, int x, int y, int slot, int hovered, UUID beltId) {
-        int border = slot == listening ? 0xFFFFFF55 : slot == hovered ? 0xFFFFFFFF : 0xFF373737;
-        g.fill(x, y, x + CELL_W, y + CELL_H, border);
-        g.fill(x + 1, y + 1, x + CELL_W - 1, y + CELL_H - 1, 0xFF8B8B8B);
+    private void renderStowIcon(GuiGraphics g) {
+        g.pose().pushPose();
+        g.pose().translate(stowIconX(), stowIconY(), 0);
+        blitCentered(g, FRAME_SPRITE, 22);
+        if (hoveredSlot().equals(OptionalInt.of(STOW_SLOT))) blitCentered(g, SELECTED_FRAME_SPRITE, 24);
+        blitCentered(g, ToolbeltScreen.STOW, STOW_ICON_SIZE);
+        keyLabel(STOW_SLOT).ifPresent(label -> renderKeyLabel(g, Minecraft.getInstance(), label, 0, 0));
+        g.pose().popPose();
+    }
+
+    private List<Component> tooltipLines(int slot) {
+        List<Component> lines = new ArrayList<>();
+        if (slot == STOW_SLOT) {
+            lines.add(Component.translatable(Const.LangKey.Screen.RADIAL_MENU_TOOLTIP_STOW_ALL));
+        } else {
+            ItemStack reservedFor = menu.getClientContents().getInitial(slot);
+            if (!reservedFor.isEmpty()) lines.add(reservedFor.getHoverName());
+        }
 
         Optional<InputConstants.Key> key = ToolbeltKeyMap.getKey(beltId, slot);
-
-        Component bounded = key.map(InputConstants.Key::getDisplayName)
-                .map(c -> c.copy().withStyle(ChatFormatting.WHITE))
-                .orElse(Component.empty());
-        Component label;
-        label = slot == listening
-                ? Component.literal("> ")
-                        .append(bounded.copy().withStyle(ChatFormatting.WHITE, ChatFormatting.UNDERLINE))
-                        .append(" <")
-                        .withStyle(ChatFormatting.YELLOW)
-                : key.filter(k -> !conflicts(k).isEmpty()).isPresent()
-                        ? Component.literal("[ ")
-                                .append(bounded.copy().withStyle(ChatFormatting.WHITE))
-                                .append(" ]")
-                                .withStyle(ChatFormatting.RED)
-                        : bounded;
-        drawFitted(g, label, x + CELL_W / 2f, y + 20);
-    }
-
-    /** 長いキー名はセル幅に収まるよう縮小して中央揃えで描画 */
-    private void drawFitted(GuiGraphics g, Component text, float cx, float y) {
-        int w = Math.max(1, font.width(text));
-        float scale = Math.min(1f, (CELL_W - 2f) / w);
-        g.pose().pushPose();
-        g.pose().translate(cx, y, 0);
-        g.pose().scale(scale, scale, 1f);
-        g.drawString(font, text, -w / 2, 0, 0xFFFFFF, true);
-        g.pose().popPose();
+        key.map(KeyMapScreen::conflicts)
+                .filter(hits -> !hits.isEmpty())
+                .ifPresent(hits ->
+                        lines.add(Component.translatable("controls.keybinds.duplicateKeybinds", conflictNames(hits))
+                                .withStyle(ChatFormatting.RED)));
+        lines.add(Component.translatable(Const.LangKey.Screen.KEYMAP_ASSIGN).withStyle(ChatFormatting.GRAY));
+        if (key.isPresent()) {
+            lines.add(Component.translatable(Const.LangKey.Screen.KEYMAP_CLEAR).withStyle(ChatFormatting.GRAY));
+        }
+        return lines;
     }
 
     /** 通常プレイ中（IN_GAME）で、このキーに割り当て済みの他の操作 */
     private static List<KeyMapping> conflicts(InputConstants.Key key) {
-        List<KeyMapping> result = new java.util.ArrayList<>();
+        List<KeyMapping> result = new ArrayList<>();
         for (KeyMapping km : Minecraft.getInstance().options.keyMappings) {
             if (!km.isUnbound()
                     && km.saveString().equals(key.getName())
@@ -200,45 +188,45 @@ public class KeyMapScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (listening != NONE) {
+        if (isListening()) {
             if (button >= GLFW.GLFW_MOUSE_BUTTON_MIDDLE) {
-                ToolbeltKeyMap.bind(InputConstants.Type.MOUSE.getOrCreate(button), menu.getBeltId(), listening);
+                ToolbeltKeyMap.bind(InputConstants.Type.MOUSE.getOrCreate(button), beltId, listening);
             }
             listening = NONE;
             return true;
         }
-        int slot = cellAt(mouseX, mouseY);
-        if (slot != NONE) {
-            if (button == 0) {
-                listening = slot;
-            } else if (button == 1) {
-                ToolbeltKeyMap.unbind(menu.getBeltId(), slot);
-            }
-            Optional.ofNullable(minecraft).ifPresent(mc -> mc.getSoundManager()
-                    .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1f)));
+        OptionalInt slot = hoveredSlot();
+        if (slot.isPresent() && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            listening = slot.getAsInt();
+            playClickSound();
+            return true;
+        }
+        if (slot.isPresent() && button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+            ToolbeltKeyMap.unbind(beltId, slot.getAsInt());
+            playClickSound();
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
+    private static void playClickSound() {
+        Minecraft.getInstance()
+                .getSoundManager()
+                .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1f));
+    }
+
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (listening != NONE) {
+        if (isListening()) {
             if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-                ToolbeltKeyMap.unbind(menu.getBeltId(), listening);
+                ToolbeltKeyMap.unbind(beltId, listening);
             } else {
-                ToolbeltKeyMap.bind(InputConstants.getKey(keyCode, scanCode), menu.getBeltId(), listening);
+                ToolbeltKeyMap.bind(InputConstants.getKey(keyCode, scanCode), beltId, listening);
             }
             listening = NONE;
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
-    }
-
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        scrollRow = Mth.clamp(scrollRow - (int) Math.signum(scrollY), 0, maxScroll());
-        return true;
     }
 
     @Override

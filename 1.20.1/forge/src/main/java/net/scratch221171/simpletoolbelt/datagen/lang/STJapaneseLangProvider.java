@@ -46,7 +46,9 @@ public class STJapaneseLangProvider extends STLangProvider {
         add(Const.LangKey.Screen.RADIAL_MENU_PAGE_INDEX, "ページ %s / %s");
         add(Const.LangKey.Screen.KEYMAP_OPEN, "ホットキー");
         add(Const.LangKey.Screen.KEYMAP_TITLE, "ホットキーの割り当て");
-        add(Const.LangKey.Screen.KEYMAP_HINT, "キー設定はベルトごとに独立していますが、同じキーを複数のベルトのスロットに割り当てることはできません。");
+        add(Const.LangKey.Screen.KEYMAP_ASSIGN, "左クリック: 割り当て");
+        add(Const.LangKey.Screen.KEYMAP_CLEAR, "右クリック: 解除");
+        add(Const.LangKey.Screen.KEYMAP_PRESS_KEY, "キーを押してください");
 
         // コマンド
         add(Const.LangKey.Command.NOT_FOUND, "ベルトが見つかりません");

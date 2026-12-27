@@ -89,6 +89,7 @@ The HUD lists the slots that have hotkeys, in belt order, and `HotbarScrollHandl
 
 ### Client state
 
+- `RadialBeltScreen` draws the wheel and handles paging and hovering for both `ToolbeltRadialMenuScreen` (takes tools out) and `KeyMapScreen` (assigns hotkeys). `KeyMapScreen` always shows empty slots, so that they can be given a key.
 - `ClientBeltCache` holds synced contents for tooltips, HUD and screens; reading it also sends a throttled refresh request.
 - Hotkeys (`ToolbeltKeyMap`) are stored per world/server in `config/simpletoolbelt-keymaps.json`. The older single-map `simpletoolbelt-keymap.json` is only read, to seed worlds without an entry.
 - Client config that affects server logic (auto-switch condition, forced hotbar slot, already-taken-out mode) is sent by payload on login and config reload, and kept per player in `SyncedClientSettings`. A new setting of this kind needs a payload, registration in `STPayloads.registerAll`, a `SyncedClientSettings` entry (including `remove`), and a send in `ClientSettingsSync.sendToServer`.

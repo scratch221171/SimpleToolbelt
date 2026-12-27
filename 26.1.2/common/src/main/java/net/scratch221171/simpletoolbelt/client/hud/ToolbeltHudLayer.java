@@ -7,7 +7,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.scratch221171.simpletoolbelt.client.gui.GhostItemRenderer;
-import net.scratch221171.simpletoolbelt.client.gui.ToolbeltRadialMenuScreen;
+import net.scratch221171.simpletoolbelt.client.gui.RadialBeltScreen;
 import net.scratch221171.simpletoolbelt.common.STUtils;
 import net.scratch221171.simpletoolbelt.common.item.MenuOpenerItem;
 import net.scratch221171.simpletoolbelt.config.ClientConfig;
@@ -22,7 +22,7 @@ public final class ToolbeltHudLayer {
     public static void extract(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-        if (player == null || mc.options.hideGui || mc.screen instanceof ToolbeltRadialMenuScreen) return;
+        if (player == null || mc.options.hideGui || mc.screen instanceof RadialBeltScreen) return;
         if (!ClientConfig.Appearance.Hud.ENABLED.getAsBoolean()) return;
 
         var entries = ToolbeltHudEntries.listHotkeySlotsInBeltOrder(player);
@@ -52,7 +52,7 @@ public final class ToolbeltHudLayer {
                 if (initStack.isEmpty()) {
                     g.blit(
                             RenderPipelines.GUI_TEXTURED,
-                            ToolbeltRadialMenuScreen.EMPTY_SPRITE,
+                            RadialBeltScreen.EMPTY_SPRITE,
                             -(10 - ITEM) / 2,
                             -(10 - ITEM) / 2,
                             0,
@@ -64,7 +64,7 @@ public final class ToolbeltHudLayer {
                 } else {
                     g.blit(
                             RenderPipelines.GUI_TEXTURED,
-                            ToolbeltRadialMenuScreen.FRAME_SPRITE,
+                            RadialBeltScreen.FRAME_SPRITE,
                             -(22 - ITEM) / 2,
                             -(22 - ITEM) / 2,
                             0,
@@ -78,7 +78,7 @@ public final class ToolbeltHudLayer {
             } else {
                 g.blit(
                         RenderPipelines.GUI_TEXTURED,
-                        ToolbeltRadialMenuScreen.FRAME_SPRITE,
+                        RadialBeltScreen.FRAME_SPRITE,
                         -(22 - ITEM) / 2,
                         -(22 - ITEM) / 2,
                         0,
@@ -96,7 +96,7 @@ public final class ToolbeltHudLayer {
             if (i == highlighted) {
                 g.blit(
                         RenderPipelines.GUI_TEXTURED,
-                        ToolbeltRadialMenuScreen.SELECTED_FRAME_SPRITE,
+                        RadialBeltScreen.SELECTED_FRAME_SPRITE,
                         -(24 - ITEM) / 2,
                         -(24 - ITEM) / 2,
                         0,
@@ -107,7 +107,7 @@ public final class ToolbeltHudLayer {
                         24);
             }
 
-            ToolbeltRadialMenuScreen.extractKeyLabel(g, mc, entry.key().getDisplayName(), 0, 0);
+            RadialBeltScreen.extractKeyLabel(g, mc, entry.key().getDisplayName(), 0, 0);
             pose.popMatrix();
         }
     }

@@ -3,7 +3,6 @@
   "commands.simpletoolbelt.list.success.printall": "儲存空間中的 UUID：%s",
   "commands.simpletoolbelt.restore.success.restored": "已還原下列 UUID 的腰帶：%s",
   "enchantment.simpletoolbelt.handy": "順手",
-  "gui.simpletoolbelt.keymap.hint": "每條腰帶的按鍵設定各自獨立，但無法將相同按鍵指派給多條腰帶的欄位。",
   "gui.simpletoolbelt.keymap.open": "快捷鍵",
   "gui.simpletoolbelt.keymap.title": "快捷鍵指派",
   "gui.simpletoolbelt.radialMenu.pageIndex": "第 %s / %s 頁",

@@ -47,9 +47,9 @@ public class STEnglishLangProvider extends STLangProvider {
         add(Const.LangKey.Screen.RADIAL_MENU_PAGE_INDEX, "Page %s / %s");
         add(Const.LangKey.Screen.KEYMAP_OPEN, "Hotkeys");
         add(Const.LangKey.Screen.KEYMAP_TITLE, "Hotkey Assignment");
-        add(
-                Const.LangKey.Screen.KEYMAP_HINT,
-                "Key settings are independent for each belt, but you cannot assign the same key to slots on multiple belts.");
+        add(Const.LangKey.Screen.KEYMAP_ASSIGN, "Left-click to assign a key");
+        add(Const.LangKey.Screen.KEYMAP_CLEAR, "Right-click to clear");
+        add(Const.LangKey.Screen.KEYMAP_PRESS_KEY, "Press a key");
 
         // コマンド
         add(Const.LangKey.Command.NOT_FOUND, "Belt not found");

@@ -103,7 +103,9 @@ public final class Const {
             public static final String RADIAL_MENU_PAGE_INDEX = define(PREFIX, "radialMenu.pageIndex");
             public static final String KEYMAP_OPEN = define(PREFIX, "keymap.open");
             public static final String KEYMAP_TITLE = define(PREFIX, "keymap.title");
-            public static final String KEYMAP_HINT = define(PREFIX, "keymap.hint");
+            public static final String KEYMAP_ASSIGN = define(PREFIX, "keymap.assign");
+            public static final String KEYMAP_CLEAR = define(PREFIX, "keymap.clear");
+            public static final String KEYMAP_PRESS_KEY = define(PREFIX, "keymap.pressKey");
         }
 
         public static final class Command {
