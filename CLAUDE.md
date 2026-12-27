@@ -39,6 +39,7 @@ The repo is derived from the multi-version template `Meatwo310/custom-mdk`. Only
 A belt `ItemStack` carries only a UUID (`BELT_ID`) and `EXTRA_PAGES`. Contents are in `ToolbeltStorage`, a `SavedData` on the overworld keyed by that UUID. Stacks with the same UUID therefore share contents, which the netherite clone recipe and `/simpletoolbelt restore <uuid>` rely on.
 
 - `ensureId` assigns the UUID; `resolve` grows the contents to the size the stack requires. Contents never shrink.
+- If saved data contains unreadable items (e.g. from a removed mod), `load` backs up the `.dat` file and blanks only those slots, so slot positions are preserved.
 - Write through `ToolbeltStorage.update`, not `set`, so that the player and anyone else viewing the belt are synced.
 
 ### `initial` and `current`
@@ -51,11 +52,12 @@ Matching uses `STCommonUtils.isSameItem` (item type and display name, not all co
 
 The radial menu and hotkeys send `SelectBeltSlotPayload` (slot `-1` = stow all); auto-switch (`STEvents.onLeftClickBlock`, needs the Handy enchantment) starts on the server. All end in `ToolbeltItem.applySelection`, which stashes the main-hand item into its reserved slot or the inventory, equips the new tool, then updates storage and any open menu. Failure paths must leave every item where it was; item loss has been a real bug here.
 
-`ToolbeltMenu` works on a copy of the contents: `writeBack` saves menu edits to storage, and `applyExternalUpdate` pulls storage changes in with `suppressWriteBack` set to avoid a loop. Keep both directions in mind when changing either side.
+`ToolbeltMenu` works on a copy of the contents: `writeBack` saves menu edits to storage, and `applyExternalUpdate` pulls storage changes in with `suppressWriteBack` set to avoid a loop. Keep both directions in mind when changing either side. Several players can view the same belt, so the comparison must include stack counts (`ItemStack.matches`); test with stackable items, not only tools.
 
 ### Client state
 
 - `ClientBeltCache` holds synced contents for tooltips, HUD and screens; reading it also sends a throttled refresh request.
+- Hotkeys (`ToolbeltKeyMap`) are stored per world/server in `config/simpletoolbelt-keymaps.json`. The older single-map `simpletoolbelt-keymap.json` is only read, to seed worlds without an entry.
 - Client config that affects server logic (auto-switch condition, forced hotbar slot, already-taken-out mode) is sent by payload on login and config reload, and kept per player in `SyncedClientSettings`. A new setting of this kind needs a payload, registration in `STPayloads`, a `SyncedClientSettings` entry (including `remove`), and a send in `SimpleToolbeltClient.sendClientSettings`.
 - Common code must not load client classes on a dedicated server; see the lambda kept for this purpose in `STPayloads`.
 
