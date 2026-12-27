@@ -2,12 +2,12 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Simple Toolbelt is a mod for Minecraft 1.21.1 (NeoForge and Fabric) and 26.1.2 (NeoForge): a toolbelt item whose tools are switched from a radial menu or hotkeys, with each tool returning to its own slot. Curios is an optional integration on NeoForge; Fabric has no accessory slot support yet.
+Simple Toolbelt is a mod for Minecraft 1.20.1 (Forge), 1.21.1 (NeoForge and Fabric) and 26.1.2 (NeoForge): a toolbelt item whose tools are switched from a radial menu or hotkeys, with each tool returning to its own slot. Curios is an optional integration on Forge and NeoForge; Fabric has no accessory slot support yet.
 
 ## Commands
 
 ```bash
-# projects: 1.21.1-neo, 1.21.1-fabric, 26.1.2-neo (runData exists only for neo)
+# projects: 1.20.1-forge, 1.21.1-neo, 1.21.1-fabric, 26.1.2-neo (runData does not exist for fabric)
 ./gradlew :1.21.1-neo:build        # build the mod (jar in 1.21.1/neo/build/libs)
 ./gradlew :1.21.1-neo:compileJava  # quick compile check
 ./gradlew :1.21.1-neo:runClient    # launch the game with the mod
@@ -23,13 +23,13 @@ Simple Toolbelt is a mod for Minecraft 1.21.1 (NeoForge and Fabric) and 26.1.2 (
 
 ## Repository layout
 
-The repo is derived from the multi-version template `Meatwo310/custom-mdk`. Only the projects enabled in `settings.gradle.kts` are built: `common`, `1.21.1-common`, `1.21.1-neo`, `1.21.1-fabric`, `26.1.2-common` and `26.1.2-neo`. The other version/loader directories (including `1.21.1/forge` and `26.1.2/fabric`) are unported template code using the `examplemod` package; ignore them unless porting.
+The repo is derived from the multi-version template `Meatwo310/custom-mdk`. Only the projects enabled in `settings.gradle.kts` are built: `common`, `1.20.1-common`, `1.20.1-forge`, `1.21.1-common`, `1.21.1-neo`, `1.21.1-fabric`, `26.1.2-common` and `26.1.2-neo`. The other version/loader directories (including `1.21.1/forge` and `26.1.2/fabric`) are unported template code using the `examplemod` package; ignore them unless porting.
 
 - `common/`: code independent of the Minecraft version (`Const`, config declarations and framework). No Minecraft classes here.
 - `1.21.1/common/`: almost all of the mod, including client code, assets and generated resources. It compiles against vanilla only, so NeoForge APIs and extension methods are unavailable.
 - `1.21.1/neo/`: entry points, event subscribers, platform implementations, mixins, Curios support and datagen.
 - `1.21.1/fabric/`: the same for Fabric. `src/main` cannot see client classes; client code goes in `src/client`. The config API comes from Forge Config API Port, a required dependency.
-- `26.1.2/common/` and `26.1.2/neo/`: ports of the 1.21.1 counterparts with the same class names. Nothing is shared between them except the top-level `common/`, so make a change to the mod in both versions.
+- `26.1.2/common/`, `26.1.2/neo/`, `1.20.1/common/` and `1.20.1/forge/`: ports of the 1.21.1 counterparts, mostly with the same class names. Nothing is shared between versions except the top-level `common/`, so make a change to the mod in every version. 1.20.1 is compiled for Java 17.
 - Besides `src/main` there are `src/config` (config code) and `src/configClient` (config screen) source sets.
 - `buildSrc/`: Gradle convention plugins. Mod metadata values live in the root `gradle.properties`, dependency versions in each subproject's `gradle.properties`, and the mod version in `version.txt` (bumped by the Release workflow).
 
@@ -57,6 +57,15 @@ A belt `ItemStack` carries only a UUID (`BELT_ID`) and `EXTRA_PAGES`. Contents a
 - Write through `ToolbeltStorage.update`, not `set`, so that the player and anyone else viewing the belt are synced.
 
 26.1.2 stores the contents in `<world>/data/simpletoolbelt/belts.dat`. When that file is missing, `LegacyToolbeltData` reads the 1.21.1 file (`data/simpletoolbelt_belts.dat`) and upgrades its items with DataFixerUpper; the old file is left in place.
+
+1.20.1 has no data components: `STItemData` reads and writes the belt UUID, `EXTRA_PAGES` and the wrapped item as item NBT. Contents are in `data/simpletoolbelt_belts_nbt.dat`. The name differs from 1.21.1 on purpose, because 1.21.1 would read the old item format without an error and lose the item data. There is no migration from 1.20.1 to later versions yet.
+
+### Other differences in 1.20.1
+
+- Payloads implement `STPayload` (a `write` method and a `FriendlyByteBuf` constructor) and go through the `SimpleChannel` in `ForgeNetwork`.
+- Forge limits the data sent when a menu opens to about 32 KB, so `ToolbeltMenu.OpenData` holds only sizes and the contents follow in `SyncBeltContentsPayload`.
+- Handy is a registered `HandyEnchantment`, not a data-driven enchantment.
+- There is no built-in config screen, and common tags use the `forge` namespace.
 
 ### `initial` and `current`
 

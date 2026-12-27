@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "simpletoolbelt:menu_opener"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_toolbelt": {
+      "conditions": {
+        "items": [
+          {
+            "tag": "simpletoolbelt:toolbelt"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_toolbelt",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "simpletoolbelt:menu_opener"
+    ]
+  },
+  "sends_telemetry_event": false
+}

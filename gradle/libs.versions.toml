@@ -31,4 +31,5 @@ configured = { module = "curse.maven:configured-457570" }
 forgeconfigscreens = { module = "maven.modrinth:forge-config-screens" }
 modmenu = { module = "maven.modrinth:modmenu" }
 
+curios-forge = { module = "top.theillusivec4.curios:curios-forge" }
 curios-neoforge = { module = "top.theillusivec4.curios:curios-neoforge" }

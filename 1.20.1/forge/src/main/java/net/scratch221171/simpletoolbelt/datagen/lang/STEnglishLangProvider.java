@@ -1,0 +1,63 @@
+package net.scratch221171.simpletoolbelt.datagen.lang;
+
+import net.minecraft.data.PackOutput;
+import net.scratch221171.simpletoolbelt.Const;
+import net.scratch221171.simpletoolbelt.common.registry.STItems;
+
+public class STEnglishLangProvider extends STLangProvider {
+
+    public STEnglishLangProvider(PackOutput output) {
+        super(output, "en_us");
+    }
+
+    @Override
+    protected void addTranslations() {
+        add(Const.LangKey.MOD_MENU, "Adds a simple tool belt.");
+
+        // アイテム
+        addItem(STItems.TOOLBELT, "Toolbelt");
+        addItem(STItems.NETHERITE_TOOLBELT, "Netherite Toolbelt");
+        add(Const.LangKey.Item.INITIALIZING_UUID, "Initializing...");
+        add(Const.LangKey.Item.SHIFT_FOR_MORE_INFO, "Hold [%s] for more");
+        add(Const.LangKey.Item.TOOLBELT_HINT, "Use while held, or right-click in a GUI to open the menu.");
+        add(Const.LangKey.Item.EXTRA_PAGE, "Extra Pages: %s");
+        add(Const.LangKey.Item.FORCED_HOTBAR_SLOT, "Fixed Hotbar Slot: %s");
+        add(Const.LangKey.Item.SCROLL_ACCESS, "Scroll to HUD: %s");
+        add(Const.LangKey.Item.ALREADY_TAKEN_OUT, "Selecting a Tool Already Out: %s");
+        add(Const.LangKey.Item.ALREADY_TAKEN_OUT_DO_NOTHING, "Do Nothing");
+        add(Const.LangKey.Item.ALREADY_TAKEN_OUT_STOW, "Stow It");
+        add(Const.LangKey.Item.ALREADY_TAKEN_OUT_EQUIP, "Equip It");
+        add(Const.LangKey.Item.TOGGLE_AUTO_SWITCH, "Auto Switch: %s");
+        add(Const.LangKey.Item.INVENTORY_FULL, "Inventory full!");
+        add(Const.LangKey.Item.AUTO_SWITCH_FAILED, "Auto switch failed: %s");
+        addItem(STItems.MENU_OPENER, "Menu Opener");
+        add(Const.LangKey.Item.MENU_OPENER_HINT, "Can hold blocks with menus, such as crafting tables.");
+        add(Const.LangKey.Item.EMPTY, "Empty");
+        add(Const.LangKey.Item.CONTAINS, "Contains: %s");
+
+        // エンチャント
+        add(Const.LangKey.Enchantment.HANDY, "Handy");
+
+        // スクリーン
+        add(Const.LangKey.Screen.TOOLBELT_SCREEN_TITLE, "Toolbelt");
+        add(Const.LangKey.Screen.RADIAL_MENU_SCREEN_TITLE, "Radial Menu");
+        add(Const.LangKey.Screen.RADIAL_MENU_TOOLTIP_STOW, "Stow This");
+        add(Const.LangKey.Screen.RADIAL_MENU_TOOLTIP_STOW_ALL, "Stow All");
+        add(Const.LangKey.Screen.RADIAL_MENU_PAGE_INDEX, "Page %s / %s");
+        add(Const.LangKey.Screen.KEYMAP_OPEN, "Hotkeys");
+        add(Const.LangKey.Screen.KEYMAP_TITLE, "Hotkey Assignment");
+        add(
+                Const.LangKey.Screen.KEYMAP_HINT,
+                "Key settings are independent for each belt, but you cannot assign the same key to slots on multiple belts.");
+
+        // コマンド
+        add(Const.LangKey.Command.NOT_FOUND, "Belt not found");
+        add(Const.LangKey.Command.PRINT_ALL, "UUID stored in storage: %s");
+        add(Const.LangKey.Command.RESTORED, "Restored the belt with the following UUID: %s");
+
+        // キー
+        add(Const.LangKey.Key.CATEGORY, "Simple Toolbelt");
+        add(Const.LangKey.Key.RADIAL_MENU, "Open Radial Menu");
+        add(Const.LangKey.Key.TOGGLE_AUTO_SWITCH, "Automatic Tool Switching");
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "simpletoolbelt:toolbelt_page_upgrade",
+  "addition": {
+    "tag": "forge:nuggets/iron"
+  },
+  "base": {
+    "tag": "simpletoolbelt:toolbelt"
+  },
+  "template": {
+    "item": "minecraft:leather"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.scratch221171.simpletoolbelt.mixin",
+  "refmap": "simpletoolbelt.refmap.json",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+       "AbstractContainerMenuMixin",
+       "ItemCombinerMenuMixin"
+  ],
+  "client": [
+       "MultiPlayerGameModeInvoker"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

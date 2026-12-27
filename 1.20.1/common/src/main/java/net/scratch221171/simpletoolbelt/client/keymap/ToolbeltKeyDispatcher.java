@@ -1,0 +1,31 @@
+package net.scratch221171.simpletoolbelt.client.keymap;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.Minecraft;
+import net.scratch221171.simpletoolbelt.client.gui.ToolbeltRadialMenuScreen;
+import net.scratch221171.simpletoolbelt.client.hud.ToolbeltHudEntries;
+import net.scratch221171.simpletoolbelt.client.platform.STClientPlatform;
+import net.scratch221171.simpletoolbelt.common.network.SelectBeltSlotPayload;
+import org.lwjgl.glfw.GLFW;
+
+public final class ToolbeltKeyDispatcher {
+    public static void onKey(int keyCode, int scanCode, int action) {
+        if (action != GLFW.GLFW_PRESS) return; // リピート・解放は無視
+        dispatch(InputConstants.getKey(keyCode, scanCode));
+    }
+
+    public static void onMouseButton(int button, int action) {
+        if (action != GLFW.GLFW_PRESS) return;
+        dispatch(InputConstants.Type.MOUSE.getOrCreate(button));
+    }
+
+    private static void dispatch(InputConstants.Key key) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && (mc.screen == null || mc.screen instanceof ToolbeltRadialMenuScreen)) {
+            ToolbeltKeyMap.get(key).ifPresent(ref -> {
+                ToolbeltHudEntries.forgetLastScrolled();
+                STClientPlatform.INSTANCE.sendToServer(new SelectBeltSlotPayload(ref.beltId(), ref.slot()));
+            });
+        }
+    }
+}
