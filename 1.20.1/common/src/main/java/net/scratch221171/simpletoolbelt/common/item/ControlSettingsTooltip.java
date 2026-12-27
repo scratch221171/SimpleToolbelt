@@ -1,5 +1,6 @@
 package net.scratch221171.simpletoolbelt.common.item;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -11,25 +12,25 @@ final class ControlSettingsTooltip {
     private ControlSettingsTooltip() {}
 
     static List<Component> lines() {
-        return List.of(
-                line(Const.LangKey.Item.FORCED_HOTBAR_SLOT, forcedHotbarSlot()),
-                line(Const.LangKey.Item.SCROLL_ACCESS, onOrOff(isScrollAccessUsable())),
-                line(Const.LangKey.Item.ALREADY_TAKEN_OUT, alreadyTakenOutAction()));
+        boolean isScrollAccessEnabled = ClientConfig.Behaviour.isScrollAccessEnabled();
+        List<Component> lines = new ArrayList<>();
+        lines.add(line(Const.LangKey.Item.FORCED_HOTBAR_SLOT, fixedHotbarSlot()));
+        lines.add(line(Const.LangKey.Item.SCROLL_ACCESS, onOrOff(isScrollAccessEnabled)));
+        if (!isScrollAccessEnabled) {
+            lines.add(Component.translatable(Const.LangKey.Item.SCROLL_ACCESS_HINT)
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        }
+        lines.add(line(Const.LangKey.Item.ALREADY_TAKEN_OUT, alreadyTakenOutAction()));
+        return lines;
     }
 
     private static Component line(String key, Component value) {
         return Component.translatable(key, value).withStyle(ChatFormatting.GRAY);
     }
 
-    private static Component forcedHotbarSlot() {
-        int slot = ClientConfig.Behaviour.RadialMenu.FORCED_HOTBAR_SLOT.getAsInt();
+    private static Component fixedHotbarSlot() {
+        int slot = ClientConfig.Behaviour.fixedHotbarSlot();
         return slot > 0 ? highlighted(Component.literal(String.valueOf(slot))) : onOrOff(false);
-    }
-
-    private static boolean isScrollAccessUsable() {
-        return ClientConfig.Behaviour.Hud.SCROLL_ACCESS.getAsBoolean()
-                && ClientConfig.Appearance.Hud.ENABLED.getAsBoolean()
-                && ClientConfig.Behaviour.RadialMenu.FORCED_HOTBAR_SLOT.getAsInt() > 0;
     }
 
     private static Component alreadyTakenOutAction() {

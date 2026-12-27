@@ -72,6 +72,7 @@ public final class Const {
             public static final String EXTRA_PAGE = define(PREFIX, ID.Item.TOOLBELT + "ExtraPage");
             public static final String FORCED_HOTBAR_SLOT = define(PREFIX, ID.Item.TOOLBELT + "ForcedHotbarSlot");
             public static final String SCROLL_ACCESS = define(PREFIX, ID.Item.TOOLBELT + "ScrollAccess");
+            public static final String SCROLL_ACCESS_HINT = define(PREFIX, ID.Item.TOOLBELT + "ScrollAccess.hint");
             public static final String ALREADY_TAKEN_OUT = define(PREFIX, ID.Item.TOOLBELT + "AlreadyTakenOut");
             public static final String ALREADY_TAKEN_OUT_DO_NOTHING =
                     define(PREFIX, ID.Item.TOOLBELT + "AlreadyTakenOut.doNothing");

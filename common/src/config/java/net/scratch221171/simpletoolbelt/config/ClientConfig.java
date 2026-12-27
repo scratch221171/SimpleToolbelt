@@ -103,8 +103,8 @@ public class ClientConfig {
                     BUILDER.comment("Remember the last page you opened.").define(ConfigID.Client.REMEMBER_PAGE, true);
 
             public static final ConfigEntry.IntEntry FORCED_HOTBAR_SLOT = BUILDER.comment(
-                            "Moves the selected hotbar slot to the specified position when switching tools. 0 = disabled")
-                    .defineInRange(ConfigID.Client.FORCED_HOTBAR_SLOT, 9, 0, 9);
+                            "Moves the selected hotbar slot to the specified position when switching tools. 0 = disabled, or 9 while scroll_access is in effect")
+                    .defineInRange(ConfigID.Client.FORCED_HOTBAR_SLOT, 0, 0, 9);
 
             public static final ConfigEntry.EnumEntry<AlreadyTakenOutMode> ALREADY_TAKEN_OUT = BUILDER.comment(
                             "What happens when an item in a slot selected via the radial menu or a hotkey has already been extracted.")
@@ -145,10 +145,22 @@ public class ClientConfig {
             private static final ConfigEntryBuilder BUILDER = new ConfigEntryBuilder();
 
             public static final ConfigEntry.BooleanEntry SCROLL_ACCESS = BUILDER.comment(
-                            "Treat the HUD as an extension of the hotbar, so that its tools can be reached by scrolling. Requires the HUD to be enabled and forced_hotbar_slot to be set. That hotbar slot is reserved for belt tools and skipped when scrolling, and its tool returns to the belt when another hotbar slot is selected.")
-                    .define(ConfigID.Client.SCROLL_ACCESS, true);
+                            "Treat the HUD as an extension of the hotbar, so that its tools can be reached by scrolling. Requires the HUD to be enabled. The hotbar slot set in forced_hotbar_slot is reserved for belt tools and skipped when scrolling, and its tool returns to the belt when another hotbar slot is selected.")
+                    .define(ConfigID.Client.SCROLL_ACCESS, false);
 
             public static final ConfigEntries ENTRIES = BUILDER.build();
+        }
+
+        private static final int DEFAULT_SLOT_FOR_SCROLL_ACCESS = 9;
+
+        public static boolean isScrollAccessEnabled() {
+            return Appearance.Hud.ENABLED.getAsBoolean() && Hud.SCROLL_ACCESS.getAsBoolean();
+        }
+
+        /** 1〜9。固定しないなら0 */
+        public static int fixedHotbarSlot() {
+            int configured = RadialMenu.FORCED_HOTBAR_SLOT.getAsInt();
+            return configured == 0 && isScrollAccessEnabled() ? DEFAULT_SLOT_FOR_SCROLL_ACCESS : configured;
         }
 
         public static final class AutoSwitchCondition {

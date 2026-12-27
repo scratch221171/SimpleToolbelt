@@ -30,6 +30,7 @@
   "item.simpletoolbelt.toolbeltInitializingUUID": "初期化中...",
   "item.simpletoolbelt.toolbeltInventoryFull": "インベントリがいっぱいです！",
   "item.simpletoolbelt.toolbeltScrollAccess": "HUDへのスクロール: %s",
+  "item.simpletoolbelt.toolbeltScrollAccess.hint": "設定でオンにすると、HUDの道具をホイールで選べます",
   "item.simpletoolbelt.toolbeltShiftKey": "[%s]を押してさらに表示",
   "item.simpletoolbelt.toolbeltToggleAutoSwitch": "自動切り替え: %s",
   "key.simpletoolbelt.category": "Simple Toolbelt",

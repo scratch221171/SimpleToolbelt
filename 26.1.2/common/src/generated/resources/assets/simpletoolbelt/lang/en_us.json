@@ -30,6 +30,7 @@
   "item.simpletoolbelt.toolbeltInitializingUUID": "Initializing...",
   "item.simpletoolbelt.toolbeltInventoryFull": "Inventory full!",
   "item.simpletoolbelt.toolbeltScrollAccess": "Scroll to HUD: %s",
+  "item.simpletoolbelt.toolbeltScrollAccess.hint": "Enable in the config to pick HUD tools by scrolling",
   "item.simpletoolbelt.toolbeltShiftKey": "Hold [%s] for more",
   "item.simpletoolbelt.toolbeltToggleAutoSwitch": "Auto Switch: %s",
   "key.category.simpletoolbelt.main": "Simple Toolbelt",

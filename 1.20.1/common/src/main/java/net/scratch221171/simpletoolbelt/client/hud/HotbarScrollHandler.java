@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.scratch221171.simpletoolbelt.client.platform.STClientPlatform;
 import net.scratch221171.simpletoolbelt.common.network.ScrollToBeltSlotPayload;
 import net.scratch221171.simpletoolbelt.common.network.StowForcedHotbarSlotPayload;
+import net.scratch221171.simpletoolbelt.config.ClientConfig;
 
 public final class HotbarScrollHandler {
     private static boolean wasFixedSlotSelected = false;
@@ -57,7 +58,7 @@ public final class HotbarScrollHandler {
     }
 
     private static void returnFixedSlotToolToBelt(LocalPlayer player) {
-        if (!ToolbeltHudEntries.isScrollAccessEnabled() || player.isSpectator()) return;
+        if (!ClientConfig.Behaviour.isScrollAccessEnabled() || player.isSpectator()) return;
         ToolbeltHudEntries.listHotkeySlotsInBeltOrder(player).stream()
                 .map(entry -> entry.ref().beltId())
                 .distinct()

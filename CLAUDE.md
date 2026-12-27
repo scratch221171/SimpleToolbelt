@@ -81,7 +81,9 @@ The radial menu and hotkeys send `SelectBeltSlotPayload` (slot `-1` = stow all);
 
 ### Scrolling into the HUD
 
-The HUD lists the slots that have hotkeys, in belt order, and `HotbarScrollHandler` treats them as slots to the left of the hotbar. The `forced_hotbar_slot` (default 9) is reserved for belt tools and skipped while scrolling, whatever it holds.
+The HUD lists the slots that have hotkeys, in belt order. While `scroll_access` is on (off by default), `HotbarScrollHandler` treats them as slots to the left of the hotbar, and the fixed hotbar slot is reserved for belt tools and skipped while scrolling, whatever it holds.
+
+Read the fixed slot through `ClientConfig.Behaviour.fixedHotbarSlot()`, not `FORCED_HOTBAR_SLOT`: the setting defaults to 0 (tools go to the selected slot), which becomes 9 while scroll access is in effect.
 
 - Whether a held tool came from a belt is never recorded. `ToolbeltHudEntries` derives the position from the selected hotbar slot and item matching, and uses the last scrolled slot only while awaiting the server or to break ties.
 - The client selects the hotbar slot itself and sends that before `ScrollToBeltSlotPayload`. `ToolbeltItem.equipByScroll` must not send a selected slot back, or it would undo scrolling done in the meantime.

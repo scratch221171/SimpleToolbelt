@@ -24,6 +24,7 @@ public class STEnglishLangProvider extends STLangProvider {
         add(Const.LangKey.Item.EXTRA_PAGE, "Extra Pages: %s");
         add(Const.LangKey.Item.FORCED_HOTBAR_SLOT, "Fixed Hotbar Slot: %s");
         add(Const.LangKey.Item.SCROLL_ACCESS, "Scroll to HUD: %s");
+        add(Const.LangKey.Item.SCROLL_ACCESS_HINT, "Enable in the config to pick HUD tools by scrolling");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT, "Selecting a Tool Already Out: %s");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT_DO_NOTHING, "Do Nothing");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT_STOW, "Stow It");

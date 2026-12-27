@@ -24,6 +24,7 @@ public class STJapaneseLangProvider extends STLangProvider {
         add(Const.LangKey.Item.EXTRA_PAGE, "追加ページ: %s");
         add(Const.LangKey.Item.FORCED_HOTBAR_SLOT, "固定スロット: %s");
         add(Const.LangKey.Item.SCROLL_ACCESS, "HUDへのスクロール: %s");
+        add(Const.LangKey.Item.SCROLL_ACCESS_HINT, "設定でオンにすると、HUDの道具をホイールで選べます");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT, "取り出し済みの道具を選んだ時: %s");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT_DO_NOTHING, "何もしない");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT_STOW, "しまう");
