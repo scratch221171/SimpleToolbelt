@@ -1,0 +1,59 @@
+package net.scratch221171.simpletoolbelt.common.network;
+
+import java.util.function.BiConsumer;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.scratch221171.simpletoolbelt.client.network.ClientBeltCache;
+
+public class STPayloads {
+
+    /** ハンドラーは、受信側のメインスレッドで呼ぶこと */
+    public interface Registrar {
+        <T extends CustomPacketPayload> void toServer(
+                CustomPacketPayload.Type<T> type,
+                StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
+                BiConsumer<T, ServerPlayer> handler);
+
+        <T extends CustomPacketPayload> void toClient(
+                CustomPacketPayload.Type<T> type,
+                StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
+                BiConsumer<T, Player> handler);
+    }
+
+    public static void registerAll(Registrar registrar) {
+        registrar.toServer(
+                SelectBeltSlotPayload.TYPE, SelectBeltSlotPayload.STREAM_CODEC, SelectBeltSlotPayload::handle);
+        registrar.toServer(
+                ScrollToBeltSlotPayload.TYPE, ScrollToBeltSlotPayload.STREAM_CODEC, ScrollToBeltSlotPayload::handle);
+        registrar.toServer(
+                RequestBeltContentsPayload.TYPE,
+                RequestBeltContentsPayload.STREAM_CODEC,
+                RequestBeltContentsPayload::handle);
+        registrar.toServer(
+                OpenBeltMenuInCreativePayload.TYPE,
+                OpenBeltMenuInCreativePayload.STREAM_CODEC,
+                OpenBeltMenuInCreativePayload::handle);
+        registrar.toServer(
+                ToggleAutoSwitchPayload.TYPE, ToggleAutoSwitchPayload.STREAM_CODEC, ToggleAutoSwitchPayload::handle);
+        registrar.toServer(
+                AutoSwitchSettingsPayload.TYPE,
+                AutoSwitchSettingsPayload.STREAM_CODEC,
+                AutoSwitchSettingsPayload::handle);
+        registrar.toServer(
+                ForcedHotbarSlotSettingsPayload.TYPE,
+                ForcedHotbarSlotSettingsPayload.STREAM_CODEC,
+                ForcedHotbarSlotSettingsPayload::handle);
+        registrar.toServer(
+                AlreadyTakenOutSettingsPayload.TYPE,
+                AlreadyTakenOutSettingsPayload.STREAM_CODEC,
+                AlreadyTakenOutSettingsPayload::handle);
+        registrar.toClient(
+                SyncBeltContentsPayload.TYPE,
+                SyncBeltContentsPayload.STREAM_CODEC,
+                // client依存防止のため、ラムダのまま
+                (payload, player) -> ClientBeltCache.handleSync(payload, player));
+    }
+}

@@ -1,0 +1,21 @@
+{
+  "anvil_cost": 2,
+  "description": {
+    "translate": "enchantment.simpletoolbelt.handy"
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 0
+  },
+  "max_level": 1,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 0
+  },
+  "primary_items": "#simpletoolbelt:toolbelt",
+  "slots": [
+    "any"
+  ],
+  "supported_items": "#simpletoolbelt:toolbelt",
+  "weight": 30
+}

@@ -1,0 +1,13 @@
+{
+  "type": "simpletoolbelt:netherite_toolbelt_clone",
+  "category": "misc",
+  "ingredients": [
+    "simpletoolbelt:netherite_toolbelt",
+    "#c:nether_stars",
+    "#c:ingots/netherite",
+    "minecraft:netherite_upgrade_smithing_template",
+    "minecraft:leather",
+    "minecraft:leather",
+    "#c:nuggets/gold"
+  ]
+}

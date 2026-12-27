@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:strings",
+    "#c:leathers",
+    "minecraft:spyglass"
+  ],
+  "result": {
+    "id": "simpletoolbelt:menu_opener"
+  }
+}
