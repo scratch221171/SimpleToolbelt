@@ -71,7 +71,7 @@ public class STCommands {
                     (BoolArgumentType.getBool(ctx, "is_netherite") ? STItems.NETHERITE_TOOLBELT : STItems.TOOLBELT)
                             .get());
             stack.set(STDataComponents.BELT_ID.get(), id);
-            int extra = (contents.totalSize() / ToolbeltItem.getPageSize(stack)) - 1;
+            int extra = ToolbeltItem.getExtraPages(stack, contents.totalSize());
             if (extra > 0) stack.set(STDataComponents.EXTRA_PAGES, extra);
             boolean added = player.getInventory().add(stack);
             if (!added) {

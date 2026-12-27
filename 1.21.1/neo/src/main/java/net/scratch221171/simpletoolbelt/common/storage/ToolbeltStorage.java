@@ -69,12 +69,16 @@ public class ToolbeltStorage extends SavedData {
     }
 
     public ToolbeltContents resolve(ServerPlayer player, UUID id, ItemStack stack) {
-        int requiredSize = ToolbeltItem.getRequiredSize(stack);
         ToolbeltContents before = belts.get(id);
+        int requiredSize = ToolbeltItem.getRequiredSize(stack);
+        if (before != null) {
+            // ページサイズの異なるベルトから引き継いだ場合に、半端なページができないよう切り上げる
+            int pageSize = ToolbeltItem.getPageSize(stack);
+            requiredSize = Math.max(requiredSize, Math.ceilDiv(before.totalSize(), pageSize) * pageSize);
+        }
         ToolbeltContents updated = getOrInit(id, requiredSize);
         int extra = Math.min(
-                (updated.totalSize() / ToolbeltItem.getPageSize(stack)) - 1,
-                ServerConfig.Item.MAX_EXTRA_PAGES.getAsInt());
+                ToolbeltItem.getExtraPages(stack, updated.totalSize()), ServerConfig.Item.MAX_EXTRA_PAGES.getAsInt());
         if (extra > 0) stack.set(STDataComponents.EXTRA_PAGES, extra);
         if (updated != before) {
             PacketDistributor.sendToPlayer(player, new SyncBeltContentsPayload(id, updated));

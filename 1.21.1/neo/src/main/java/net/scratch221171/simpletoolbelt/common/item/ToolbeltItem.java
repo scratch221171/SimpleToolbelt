@@ -158,10 +158,18 @@ public class ToolbeltItem extends Item {
     }
 
     public static int getRequiredSize(ItemStack stack) {
-        int base = 0;
-        if (stack.is(STItems.TOOLBELT)) base = ServerConfig.Item.TOOLBELT_BASE_PAGES.getAsInt();
-        if (stack.is(STItems.NETHERITE_TOOLBELT)) base = ServerConfig.Item.NETHERITE_BASE_PAGES.getAsInt();
-        return (base + stack.getOrDefault(STDataComponents.EXTRA_PAGES, 0)) * getPageSize(stack);
+        return (getBasePages(stack) + stack.getOrDefault(STDataComponents.EXTRA_PAGES, 0)) * getPageSize(stack);
+    }
+
+    private static int getBasePages(ItemStack stack) {
+        if (stack.is(STItems.TOOLBELT)) return ServerConfig.Item.TOOLBELT_BASE_PAGES.getAsInt();
+        if (stack.is(STItems.NETHERITE_TOOLBELT)) return ServerConfig.Item.NETHERITE_BASE_PAGES.getAsInt();
+        return 0;
+    }
+
+    /** 総スロット数のうち、基本ページを超える分のページ数 */
+    public static int getExtraPages(ItemStack stack, int totalSize) {
+        return Math.max(0, totalSize / getPageSize(stack) - getBasePages(stack));
     }
 
     public static int getPageSize(ItemStack stack) {
