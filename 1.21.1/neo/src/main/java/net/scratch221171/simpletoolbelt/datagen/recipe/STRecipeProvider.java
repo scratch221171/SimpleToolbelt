@@ -35,7 +35,7 @@ public class STRecipeProvider extends RecipeProvider {
                         RecipeCategory.MISC,
                         STItems.NETHERITE_TOOLBELT.get())
                 .unlocks("has_template", has(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE))
-                .save(output, Const.ID.Item.NETHERITE_TOOLBELT);
+                .save(output, STUtils.id(Const.ID.Item.NETHERITE_TOOLBELT));
 
         ToolbeltPageUpgradeRecipeBuilder.upgrade(
                         Ingredient.of(Items.LEATHER),
