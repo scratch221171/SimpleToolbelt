@@ -79,7 +79,8 @@ public class ToolbeltItem extends Item {
             @NonNull ClickAction action,
             @NonNull Player player,
             @NonNull SlotAccess access) {
-        if (action != ClickAction.SECONDARY || !other.isEmpty()) return false;
+        // 完成品スロットなど、まだ手に入れていないベルトは開かせない
+        if (action != ClickAction.SECONDARY || !other.isEmpty() || !slot.allowModification(player)) return false;
         if (player instanceof ServerPlayer serverPlayer) {
             openMenuNextTick(serverPlayer, beltStack);
         } else {
