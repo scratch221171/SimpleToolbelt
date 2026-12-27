@@ -41,7 +41,10 @@ public class STClientEvents {
         Minecraft mc = Minecraft.getInstance();
 
         if (mc.screen == null && mc.player != null) {
-            if (STKeyMappings.OPEN_RADIAL_MENU.consumeClick()) {
+            boolean clicked = false;
+            while (STKeyMappings.OPEN_RADIAL_MENU.consumeClick()) clicked = true;
+            // 既にキーが離されていると、閉じる契機がなく開いたままになる
+            if (clicked && STKeyMappings.OPEN_RADIAL_MENU.isDown()) {
                 if (allows(mc.player.getMainHandItem())) {
                     STUtils.findAnyBelt(mc.player)
                             .map(belt -> belt.get(STDataComponents.BELT_ID))
