@@ -21,6 +21,12 @@ public class STEnglishLangProvider extends STLangProvider {
         add(Const.LangKey.Item.SHIFT_FOR_MORE_INFO, "Hold [%s] for more");
         add(Const.LangKey.Item.TOOLBELT_HINT, "Use while held, or right-click in a GUI to open the menu.");
         add(Const.LangKey.Item.EXTRA_PAGE, "Extra Pages: %s");
+        add(Const.LangKey.Item.FORCED_HOTBAR_SLOT, "Fixed Hotbar Slot: %s");
+        add(Const.LangKey.Item.SCROLL_ACCESS, "Scroll to HUD: %s");
+        add(Const.LangKey.Item.ALREADY_TAKEN_OUT, "Selecting a Tool Already Out: %s");
+        add(Const.LangKey.Item.ALREADY_TAKEN_OUT_DO_NOTHING, "Do Nothing");
+        add(Const.LangKey.Item.ALREADY_TAKEN_OUT_STOW, "Stow It");
+        add(Const.LangKey.Item.ALREADY_TAKEN_OUT_EQUIP, "Equip It");
         add(Const.LangKey.Item.TOGGLE_AUTO_SWITCH, "Auto Switch: %s");
         add(Const.LangKey.Item.INVENTORY_FULL, "Inventory full!");
         add(Const.LangKey.Item.AUTO_SWITCH_FAILED, "Auto switch failed: %s");

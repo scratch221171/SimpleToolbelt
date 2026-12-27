@@ -113,6 +113,7 @@ public class ToolbeltItem extends Item {
                                 Component.literal(String.valueOf(extra)).withStyle(ChatFormatting.GOLD))
                         .withStyle(ChatFormatting.GRAY));
             }
+            ControlSettingsTooltip.lines().forEach(tooltip);
             tooltip.accept(Component.literal("UUID: " + stack.getOrDefault(STDataComponents.BELT_ID.get(), "undefined"))
                     .withStyle(ChatFormatting.DARK_GRAY));
         } else {

@@ -69,6 +69,15 @@ public final class Const {
             public static final String SHIFT_FOR_MORE_INFO = define(PREFIX, ID.Item.TOOLBELT + "ShiftKey");
             public static final String TOOLBELT_HINT = define(PREFIX, ID.Item.TOOLBELT + "Hint");
             public static final String EXTRA_PAGE = define(PREFIX, ID.Item.TOOLBELT + "ExtraPage");
+            public static final String FORCED_HOTBAR_SLOT = define(PREFIX, ID.Item.TOOLBELT + "ForcedHotbarSlot");
+            public static final String SCROLL_ACCESS = define(PREFIX, ID.Item.TOOLBELT + "ScrollAccess");
+            public static final String ALREADY_TAKEN_OUT = define(PREFIX, ID.Item.TOOLBELT + "AlreadyTakenOut");
+            public static final String ALREADY_TAKEN_OUT_DO_NOTHING =
+                    define(PREFIX, ID.Item.TOOLBELT + "AlreadyTakenOut.doNothing");
+            public static final String ALREADY_TAKEN_OUT_STOW =
+                    define(PREFIX, ID.Item.TOOLBELT + "AlreadyTakenOut.stow");
+            public static final String ALREADY_TAKEN_OUT_EQUIP =
+                    define(PREFIX, ID.Item.TOOLBELT + "AlreadyTakenOut.equip");
             public static final String TOGGLE_AUTO_SWITCH = define(PREFIX, ID.Item.TOOLBELT + "ToggleAutoSwitch");
             public static final String INVENTORY_FULL = define(PREFIX, ID.Item.TOOLBELT + "InventoryFull");
             public static final String AUTO_SWITCH_FAILED = define(PREFIX, ID.Item.TOOLBELT + "AutoSwitchFailed");
