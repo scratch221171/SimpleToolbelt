@@ -75,7 +75,7 @@ public class SimpleToolbelt implements ModInitializer {
                     BiConsumer<T, ServerPlayer> handler) {
                 PayloadTypeRegistry.playC2S().register(type, codec);
                 ServerPlayNetworking.registerGlobalReceiver(
-                        type, (payload, context) -> handler.accept(payload, context.player()));
+                        type, (payload, context) -> STPayloads.handleOnServer(payload, context.player(), handler));
             }
 
             @Override

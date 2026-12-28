@@ -11,7 +11,7 @@ import net.scratch221171.simpletoolbelt.client.network.ClientBeltCache;
 
 public class STPayloads {
 
-    /** ハンドラーは、受信側のメインスレッドで呼ぶこと */
+    /** ハンドラーは、受信側のメインスレッドで呼ぶこと。サーバー側では{@link #handleOnServer}を通す */
     public interface Registrar {
         <T extends CustomPacketPayload> void toServer(
                 CustomPacketPayload.Type<T> type,
@@ -22,6 +22,11 @@ public class STPayloads {
                 CustomPacketPayload.Type<T> type,
                 StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
                 BiConsumer<T, Player> handler);
+    }
+
+    /** 切断後はプレイヤーが保存済みで、アイテムを渡すと失われるため、何もしない */
+    public static <T> void handleOnServer(T payload, ServerPlayer player, BiConsumer<T, ServerPlayer> handler) {
+        if (!player.hasDisconnected()) handler.accept(payload, player);
     }
 
     public static void registerAll(Registrar registrar) {

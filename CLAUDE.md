@@ -42,7 +42,7 @@ The repo is derived from the multi-version template `Meatwo310/custom-mdk`. Only
 Common code reaches the loader through `STPlatform` and, on the client only, `STClientPlatform`. Implementations are found with `ServiceLoader` (`META-INF/services` in the loader project). Never reference `STClientPlatform` from code that runs on a dedicated server.
 
 - Registry entries are declared in `common.registry` through `STPlatform.register` and exposed as `Supplier`.
-- Payloads are listed once in `STPayloads.registerAll`; each loader supplies a `Registrar` that calls the handlers on the main thread.
+- Payloads are listed once in `STPayloads.registerAll`; each loader supplies a `Registrar` that calls the handlers on the main thread. On the server they must go through `STPayloads.handleOnServer`: a payload can still be queued when its player disconnects, and items given to a player who is already saved are lost. For the same reason, use the connection's current player, not the one captured on arrival, which is outdated after a respawn.
 - `STEvents`, `STClientEvents`, `HotbarScrollHandler` and `ToolbeltKeyDispatcher` are plain methods. `NeoEvents` and `NeoClientEvents` subscribe to the loader events and call them.
 - On Fabric the entry points register the callbacks. Where Fabric API has no equivalent event (key, mouse, scroll, HUD order), the mixins in `client.mixin` call the same methods.
 - In 26.1.2 Fabric the HUD is registered through `HudElementRegistry`, and Trinkets Updated has the mod ID `trinkets_updated` and the API package `eu.pb4.trinkets.api`, while its data still lives in `data/trinkets`.

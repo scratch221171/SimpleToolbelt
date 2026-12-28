@@ -50,7 +50,8 @@ public class NeoEvents {
                     StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
                     BiConsumer<T, ServerPlayer> handler) {
                 registrar.playToServer(type, codec, (payload, context) -> {
-                    if (context.player() instanceof ServerPlayer player) handler.accept(payload, player);
+                    if (context.player() instanceof ServerPlayer player)
+                        STPayloads.handleOnServer(payload, player, handler);
                 });
             }
 

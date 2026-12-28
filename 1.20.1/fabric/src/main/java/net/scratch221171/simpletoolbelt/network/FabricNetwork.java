@@ -34,10 +34,8 @@ public final class FabricNetwork {
                 ServerPlayNetworking.registerGlobalReceiver(
                         channelOf(type), (server, player, listener, buffer, responseSender) -> {
                             T payload = reader.apply(buffer);
-                            server.execute(() -> {
-                                // 切断後はプレイヤーが保存済みで、アイテムを渡すと失われる
-                                if (listener.isAcceptingMessages()) handler.accept(payload, player);
-                            });
+                            // 引数のplayerは受信時のもので、処理するまでにリスポーンすると古くなる
+                            server.execute(() -> STPayloads.handleOnServer(payload, listener.player, handler));
                         });
             }
 

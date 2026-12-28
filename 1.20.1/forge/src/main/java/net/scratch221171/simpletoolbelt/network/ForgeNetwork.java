@@ -32,7 +32,7 @@ public final class ForgeNetwork {
             public <T extends STPayload> void toServer(
                     Class<T> type, Function<FriendlyByteBuf, T> reader, BiConsumer<T, ServerPlayer> handler) {
                 register(type, reader, NetworkDirection.PLAY_TO_SERVER, (payload, context) -> {
-                    if (context.getSender() != null) handler.accept(payload, context.getSender());
+                    if (context.getSender() != null) STPayloads.handleOnServer(payload, context.getSender(), handler);
                 });
             }
 
