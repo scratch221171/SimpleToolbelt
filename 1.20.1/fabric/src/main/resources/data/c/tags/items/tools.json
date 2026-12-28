@@ -1,0 +1,13 @@
+{
+  "values": [
+    "#minecraft:swords",
+    "#minecraft:axes",
+    "#minecraft:pickaxes",
+    "#minecraft:shovels",
+    "#minecraft:hoes",
+    "#c:shields",
+    "#c:bows",
+    "#c:spears",
+    "minecraft:fishing_rod"
+  ]
+}

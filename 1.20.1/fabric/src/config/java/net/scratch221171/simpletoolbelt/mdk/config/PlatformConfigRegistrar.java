@@ -1,0 +1,27 @@
+package net.scratch221171.simpletoolbelt.mdk.config;
+
+import fuzs.forgeconfigapiport.api.config.v2.ForgeConfigRegistry;
+import java.util.List;
+import net.minecraftforge.fml.config.ModConfig;
+
+public final class PlatformConfigRegistrar {
+    private PlatformConfigRegistrar() {}
+
+    public static void registerAll(String modId, List<VersionedConfigSpec.BoundConfig> configs) {
+        for (var config : configs) {
+            config.optionalFileName()
+                    .ifPresentOrElse(
+                            fileName -> ForgeConfigRegistry.INSTANCE.register(
+                                    modId, toType(config.side()), config.spec(), fileName),
+                            () -> ForgeConfigRegistry.INSTANCE.register(modId, toType(config.side()), config.spec()));
+        }
+    }
+
+    private static ModConfig.Type toType(ConfigSide side) {
+        return switch (side) {
+            case LOCAL -> ModConfig.Type.COMMON;
+            case SYNCED -> ModConfig.Type.SERVER;
+            case CLIENT -> ModConfig.Type.CLIENT;
+        };
+    }
+}

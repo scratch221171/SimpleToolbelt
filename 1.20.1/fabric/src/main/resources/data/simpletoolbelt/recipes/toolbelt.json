@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "minecraft:leather"
+    },
+    ",": {
+      "tag": "c:gold_nuggets"
+    }
+  },
+  "pattern": [
+    "#,#"
+  ],
+  "result": {
+    "item": "simpletoolbelt:toolbelt"
+  },
+  "show_notification": true
+}

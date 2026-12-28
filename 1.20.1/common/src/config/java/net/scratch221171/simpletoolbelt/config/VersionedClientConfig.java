@@ -31,7 +31,7 @@ public class VersionedClientConfig {
                         .defineListAllowEmpty(
                                 ConfigID.Client.HELD_ITEM_WHITELIST,
                                 List.of(),
-                                () -> "#forge:tools",
+                                () -> "#" + CommonTagIds.INSTANCE.tools(),
                                 o -> o instanceof String s
                                         && ResourceLocation.tryParse(s.startsWith("#") ? s.substring(1) : s) != null);
 
@@ -51,8 +51,8 @@ public class VersionedClientConfig {
                             "Auto switch only when the held item matches. Item id or #tag. Empty = always")
                     .defineListAllowEmpty(
                             ConfigID.Client.HELD_ITEM_WHITELIST,
-                            List.of("#forge:tools"),
-                            () -> "#forge:tools",
+                            List.of("#" + CommonTagIds.INSTANCE.tools()),
+                            () -> "#" + CommonTagIds.INSTANCE.tools(),
                             o -> o instanceof String s
                                     && ResourceLocation.tryParse(s.startsWith("#") ? s.substring(1) : s) != null);
 

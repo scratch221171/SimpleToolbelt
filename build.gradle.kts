@@ -254,6 +254,7 @@ subprojects {
             }
             filter {
                 includeGroup("org.ladysnake.cardinal-components-api")
+                includeGroup("dev.onyxstudios.cardinal-components-api")
             }
         }
     }

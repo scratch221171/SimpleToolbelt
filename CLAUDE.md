@@ -2,12 +2,12 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Simple Toolbelt is a mod for Minecraft 1.20.1 (Forge), 1.21.1 and 26.1.2 (NeoForge and Fabric): a toolbelt item whose tools are switched from a radial menu or hotkeys, with each tool returning to its own slot. Accessory slots are optional integrations: Curios on Forge and NeoForge, Trinkets on Fabric (its fork Trinkets Updated in 26.1.2).
+Simple Toolbelt is a mod for Minecraft 1.20.1 (Forge and Fabric), 1.21.1 and 26.1.2 (NeoForge and Fabric): a toolbelt item whose tools are switched from a radial menu or hotkeys, with each tool returning to its own slot. Accessory slots are optional integrations: Curios on Forge and NeoForge, Trinkets on Fabric (its fork Trinkets Updated in 26.1.2).
 
 ## Commands
 
 ```bash
-# projects: 1.20.1-forge, 1.21.1-neo, 1.21.1-fabric, 26.1.2-neo, 26.1.2-fabric (runData does not exist for fabric)
+# projects: 1.20.1-forge, 1.20.1-fabric, 1.21.1-neo, 1.21.1-fabric, 26.1.2-neo, 26.1.2-fabric (runData does not exist for fabric)
 ./gradlew :1.21.1-neo:build        # build the mod (jar in 1.21.1/neo/build/libs)
 ./gradlew :1.21.1-neo:compileJava  # quick compile check
 ./gradlew :1.21.1-neo:runClient    # launch the game with the mod
@@ -23,13 +23,13 @@ Simple Toolbelt is a mod for Minecraft 1.20.1 (Forge), 1.21.1 and 26.1.2 (NeoFor
 
 ## Repository layout
 
-The repo is derived from the multi-version template `Meatwo310/custom-mdk`. Only the projects enabled in `settings.gradle.kts` are built: `common`, `1.20.1-common`, `1.20.1-forge`, `1.21.1-common`, `1.21.1-neo`, `1.21.1-fabric`, `26.1.2-common`, `26.1.2-neo` and `26.1.2-fabric`. The other version/loader directories (including `1.21.1/forge` and `1.20.1/fabric`) are unported template code using the `examplemod` package; ignore them unless porting.
+The repo is derived from the multi-version template `Meatwo310/custom-mdk`. Only the projects enabled in `settings.gradle.kts` are built: `common`, `1.20.1-common`, `1.20.1-forge`, `1.20.1-fabric`, `1.21.1-common`, `1.21.1-neo`, `1.21.1-fabric`, `26.1.2-common`, `26.1.2-neo` and `26.1.2-fabric`. The other version/loader directories (including `1.21.1/forge`) are unported template code using the `examplemod` package; ignore them unless porting.
 
 - `common/`: code independent of the Minecraft version (`Const`, config declarations and framework). No Minecraft classes here.
 - `1.21.1/common/`: almost all of the mod, including client code, assets and generated resources. It compiles against vanilla only, so NeoForge APIs and extension methods are unavailable.
 - `1.21.1/neo/`: entry points, event subscribers, platform implementations, mixins, Curios support and datagen.
 - `1.21.1/fabric/`: the same for Fabric. `src/main` cannot see client classes; client code goes in `src/client`. The config API comes from Forge Config API Port, a required dependency. The Trinkets slot data in `src/main/resources/data/trinkets` is hand-written, as Fabric has no datagen here. Accessories users are supported through its Compatibility Layer, which wraps Trinkets.
-- `26.1.2/common/`, `26.1.2/neo/`, `26.1.2/fabric/`, `1.20.1/common/` and `1.20.1/forge/`: ports of the 1.21.1 counterparts, mostly with the same class names. Nothing is shared between versions except the top-level `common/`, so make a change to the mod in every version. 1.20.1 is compiled for Java 17.
+- `26.1.2/common/`, `26.1.2/neo/`, `26.1.2/fabric/`, `1.20.1/common/`, `1.20.1/forge/` and `1.20.1/fabric/`: ports of the 1.21.1 counterparts, mostly with the same class names. Nothing is shared between versions except the top-level `common/`, so make a change to the mod in every version. 1.20.1 is compiled for Java 17.
 - Besides `src/main` there are `src/config` (config code) and `src/configClient` (config screen) source sets.
 - `buildSrc/`: Gradle convention plugins. Mod metadata values live in the root `gradle.properties`, dependency versions in each subproject's `gradle.properties`, and the mod version in `version.txt` (bumped by the Release workflow).
 
@@ -63,10 +63,19 @@ A belt `ItemStack` carries only a UUID (`BELT_ID`) and `EXTRA_PAGES`. Contents a
 
 ### Other differences in 1.20.1
 
-- Payloads implement `STPayload` (a `write` method and a `FriendlyByteBuf` constructor) and go through the `SimpleChannel` in `ForgeNetwork`.
+- Payloads implement `STPayload` (a `write` method and a `FriendlyByteBuf` constructor) and go through the `SimpleChannel` in `ForgeNetwork`, or one channel per payload class in `FabricNetwork`.
 - Forge limits the data sent when a menu opens to about 32 KB, so `ToolbeltMenu.OpenData` holds only sizes and the contents follow in `SyncBeltContentsPayload`.
 - Handy is a registered `HandyEnchantment`, not a data-driven enchantment.
-- There is no built-in config screen, and common tags use the `forge` namespace.
+- There is no built-in config screen.
+- Names of tags shared between mods differ by loader: `forge:nuggets/gold` on Forge, `c:gold_nuggets` on Fabric. Common code gets them from `CommonTagIds`, which each loader implements in `src/config`.
+
+Only in 1.20.1 Fabric:
+
+- The recipes in `src/main/resources/data/simpletoolbelt/recipes` are hand-written and replace the generated ones, which use `forge` tags. Change them together with `STRecipeProvider`.
+- Fabric API for 1.20.1 defines only some `c` tags (e.g. `c:netherite_ingots`). The others used here are defined in `src/main/resources/data/c/tags`.
+- Enchantment categories cannot be added. `HandyEnchantment` gets a placeholder category, and `EnchantmentMixin` (anvil, `/enchant`) and `EnchantmentHelperMixin` (enchanting table) decide what Handy and Mending can be applied to.
+- The server announces its channels only after the client's `JOIN` event. Settings sent before that are dropped, so they are sent again on `C2SPlayChannelEvents.REGISTER`.
+- Trinkets stays at 3.7.1, because the 3.7.2 jar on its Maven crashes on launch. The one on Modrinth works.
 
 ### `initial` and `current`
 

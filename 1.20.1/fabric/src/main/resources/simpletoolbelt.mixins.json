@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "package": "net.scratch221171.simpletoolbelt.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "AbstractContainerMenuMixin",
+    "EnchantmentHelperMixin",
+    "EnchantmentMixin",
+    "ExperienceOrbMixin",
+    "ItemCombinerMenuMixin",
+    "ServerGamePacketListenerImplMixin",
+    "ServerPlayerGameModeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}
