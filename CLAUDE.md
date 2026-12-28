@@ -54,7 +54,7 @@ A belt `ItemStack` carries only a UUID (`BELT_ID`) and `EXTRA_PAGES`. Contents a
 
 - `ensureId` assigns the UUID; `resolve` grows the contents to the size the stack requires. Contents never shrink.
 - If saved data contains unreadable items (e.g. from a removed mod), `load` backs up the `.dat` file and blanks only those slots, so slot positions are preserved.
-- Write through `ToolbeltStorage.update`, not `set`, so that the player and anyone else viewing the belt are synced.
+- Write through `ToolbeltStorage.update`, not `set`, so that the player and anyone else viewing the belt are synced. Mending is the exception, see below.
 
 26.1.2 stores the contents in `<world>/data/simpletoolbelt/belts.dat`. When that file is missing, `LegacyToolbeltData` reads the 1.21.1 file (`data/simpletoolbelt_belts.dat`) and upgrades its items with DataFixerUpper; the old file is left in place.
 
@@ -97,6 +97,12 @@ Read the fixed slot through `ClientConfig.Behaviour.fixedHotbarSlot()`, not `FOR
 - Hotkeys (`ToolbeltKeyMap`) are stored per world/server in `config/simpletoolbelt-keymaps.json`. The older single-map `simpletoolbelt-keymap.json` is only read, to seed worlds without an entry.
 - Client config that affects server logic (auto-switch condition, forced hotbar slot, already-taken-out mode) is sent by payload on login and config reload, and kept per player in `SyncedClientSettings`. A new setting of this kind needs a payload, registration in `STPayloads.registerAll`, a `SyncedClientSettings` entry (including `remove`), and a send in `ClientSettingsSync.sendToServer`.
 - Common code must not load client classes on a dedicated server; see the lambda kept for this purpose in `STPayloads`.
+
+### Changing tools inside the belt
+
+Mending replaces items in `current` without the player selecting anything. It saves with `ToolbeltStorage.set`, as sending the contents every time would be wasteful. Open menus pick the change up in `broadcastChanges`, and `ClientBeltCache` refreshes itself. Copy a stack before changing it and replace it with `withCurrent`; never mutate a stack inside `ToolbeltContents`, and do not save when nothing changed.
+
+- **Mending:** `STEvents.repairBeltTools` spends the XP left over after vanilla has repaired the equipment. Both the belt and the tool need Mending. The `ExperienceOrbMixin` of every loader project calls it, so change them together. It wraps the result inside `playerTouch`, because `repairPlayerItems` is recursive. Belts accept Mending on an anvil only, and are deliberately not in `minecraft:enchantable/durability`, which would also allow Unbreaking.
 
 ### Menu Opener
 

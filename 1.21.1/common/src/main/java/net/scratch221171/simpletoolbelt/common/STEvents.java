@@ -1,5 +1,6 @@
 package net.scratch221171.simpletoolbelt.common;
 
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -9,11 +10,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.scratch221171.simpletoolbelt.Const;
 import net.scratch221171.simpletoolbelt.common.item.ToolbeltItem;
+import net.scratch221171.simpletoolbelt.common.registry.STDataComponents;
 import net.scratch221171.simpletoolbelt.common.storage.SyncedClientSettings;
 import net.scratch221171.simpletoolbelt.common.storage.ToolbeltContents;
 import net.scratch221171.simpletoolbelt.common.storage.ToolbeltStorage;
@@ -86,5 +89,61 @@ public class STEvents {
         } finally {
             inv.items.set(slot, original);
         }
+    }
+
+    /** @return 修理に使わなかった経験値 */
+    public static int repairBeltTools(ServerPlayer player, int xp) {
+        if (xp <= 0) return xp;
+        ToolbeltStorage storage = ToolbeltStorage.get(player.server);
+        return STUtils.findAnyBeltWithCondition(
+                        player, belt -> hasMending(belt) && containsRepairableTool(storage, belt))
+                .flatMap(STEvents::getBeltId)
+                .map(beltId -> repairToolsInSlotOrder(player, storage, beltId, xp))
+                .orElse(xp);
+    }
+
+    private static int repairToolsInSlotOrder(ServerPlayer player, ToolbeltStorage storage, UUID beltId, int xp) {
+        ToolbeltContents before = storage.getOrNull(beltId);
+        ToolbeltContents repaired = before;
+        int remainingXp = xp;
+        for (int i = 0; i < before.totalSize() && remainingXp > 0; i++) {
+            ItemStack tool = before.getCurrent(i);
+            if (!isRepairable(tool)) continue;
+
+            int repairable = getRepairableDurability(player, tool, remainingXp);
+            int repair = Math.min(repairable, tool.getDamageValue());
+            if (repair <= 0) continue;
+
+            ItemStack repairedTool = tool.copy();
+            repairedTool.setDamageValue(tool.getDamageValue() - repair);
+            repaired = repaired.withCurrent(i, repairedTool);
+            remainingXp -= (int) ((long) repair * remainingXp / repairable);
+        }
+        if (repaired != before) storage.set(beltId, repaired);
+        return remainingXp;
+    }
+
+    private static int getRepairableDurability(ServerPlayer player, ItemStack tool, int xp) {
+        int durability = (int) (xp * STPlatform.INSTANCE.getXpRepairRatio(tool));
+        return EnchantmentHelper.modifyDurabilityToRepairFromXp(player.serverLevel(), tool, durability);
+    }
+
+    private static boolean containsRepairableTool(ToolbeltStorage storage, ItemStack belt) {
+        return getBeltId(belt)
+                .map(storage::getOrNull)
+                .filter(contents -> contents.current().stream().anyMatch(STEvents::isRepairable))
+                .isPresent();
+    }
+
+    private static boolean isRepairable(ItemStack tool) {
+        return tool.isDamaged() && hasMending(tool);
+    }
+
+    private static boolean hasMending(ItemStack stack) {
+        return EnchantmentHelper.has(stack, EnchantmentEffectComponents.REPAIR_WITH_XP);
+    }
+
+    private static Optional<UUID> getBeltId(ItemStack belt) {
+        return Optional.ofNullable(belt.get(STDataComponents.BELT_ID.get()));
     }
 }

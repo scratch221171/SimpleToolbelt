@@ -109,6 +109,11 @@ public final class ForgePlatform implements STPlatform {
     }
 
     @Override
+    public float getXpRepairRatio(ItemStack stack) {
+        return stack.getXpRepairRatio();
+    }
+
+    @Override
     public Path configDirectory() {
         return FMLPaths.CONFIGDIR.get();
     }

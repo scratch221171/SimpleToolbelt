@@ -45,6 +45,8 @@ public interface STPlatform {
 
     boolean isShiftDown(TooltipFlag tooltipFlag);
 
+    float getXpRepairRatio(ItemStack stack);
+
     Path configDirectory();
 
     @FunctionalInterface

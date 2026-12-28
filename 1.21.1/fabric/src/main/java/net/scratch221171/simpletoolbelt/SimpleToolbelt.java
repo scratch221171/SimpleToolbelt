@@ -4,10 +4,13 @@ import java.util.function.BiConsumer;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.item.v1.EnchantingContext;
+import net.fabricmc.fabric.api.item.v1.EnchantmentEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.util.TriState;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -17,8 +20,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.scratch221171.simpletoolbelt.common.STEvents;
 import net.scratch221171.simpletoolbelt.common.STUtils;
+import net.scratch221171.simpletoolbelt.common.item.ToolbeltItem;
 import net.scratch221171.simpletoolbelt.common.network.STPayloads;
 import net.scratch221171.simpletoolbelt.common.registry.STItems;
 import net.scratch221171.simpletoolbelt.common.registry.STRegistries;
@@ -49,6 +54,12 @@ public class SimpleToolbelt implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(
                 (dispatcher, registryAccess, environment) -> STCommands.register(dispatcher));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> STEvents.onLogout(handler.player));
+        EnchantmentEvents.ALLOW_ENCHANTING.register(
+                (enchantment, target, context) -> target.getItem() instanceof ToolbeltItem
+                                && context == EnchantingContext.ACCEPTABLE
+                                && enchantment.is(Enchantments.MENDING)
+                        ? TriState.TRUE
+                        : TriState.DEFAULT);
         AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
             if (player instanceof ServerPlayer serverPlayer) STEvents.onStartDestroyBlock(serverPlayer, level, pos);
             return InteractionResult.PASS;

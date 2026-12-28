@@ -116,6 +116,11 @@ public final class FabricPlatform implements STPlatform {
     }
 
     @Override
+    public float getXpRepairRatio(ItemStack stack) {
+        return 1;
+    }
+
+    @Override
     public Path configDirectory() {
         return FabricLoader.getInstance().getConfigDir();
     }
