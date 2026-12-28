@@ -162,7 +162,12 @@ subprojects {
             url = uri("https://maven.minecraftforge.net/")
         }
 
-        mavenCentral()
+        mavenCentral {
+            content {
+                // Hosted on the NeoForged Maven; avoid needless lookups that can hit rate limits (HTTP 429).
+                excludeGroup("net.neoforged")
+            }
+        }
 
 //        flatDir {
 //            dir("libs")
