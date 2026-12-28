@@ -19,7 +19,7 @@ public final class MiningTracker {
         if (!mining || Minecraft.getInstance().options.keyAttack.isDown()) return;
         mining = false;
         if (Minecraft.getInstance().player == null
-                || !ClientConfig.Behaviour.AutoSwitchCondition.RETURN_AFTER_AUTO_SWITCH.getAsBoolean()) return;
+                || !ClientConfig.Behaviour.AutoSwitch.RETURN_AFTER_AUTO_SWITCH.getAsBoolean()) return;
 
         STClientPlatform.INSTANCE.sendSelectedHotbarSlotToServer();
         STClientPlatform.INSTANCE.sendToServer(new FinishMiningPayload());

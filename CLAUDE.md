@@ -123,7 +123,7 @@ Opening a screen releases every key, and on NeoForge and Forge movement keys rep
 
 ### Returning after an auto switch
 
-With `return_after_auto_switch` (client config, off by default), releasing the attack key puts the auto-switched tool back and restores the previous item.
+With `behavior.auto_switch.return_after_auto_switch` (client config, on by default), releasing the attack key puts the auto-switched tool back and restores the previous item.
 
 - `MiningTracker` detects the end of mining on the client: a block was hit, and the attack key is up at the end of the tick. It then sends `FinishMiningPayload`. The setting is not synced; the client just does not send the payload when it is off.
 - `AutoSwitchReturn` keeps the record on the server, in memory only: where the previous item was stashed (`StashedHand`), and which slot the tool came from. A second switch during the same mining keeps the first record's item. Selecting a tool in any other way discards the record.

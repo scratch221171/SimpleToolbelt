@@ -17,8 +17,8 @@ public final class ClientSettingsSync {
         mc.execute(() -> {
             if (mc.getConnection() == null) return;
             STClientPlatform.INSTANCE.sendToServer(new AutoSwitchSettingsPayload(
-                    List.copyOf(VersionedClientConfig.Behaviour.AutoSwitchCondition.HELD_ITEM_WHITELIST.get()),
-                    ClientConfig.Behaviour.AutoSwitchCondition.ALLOW_EMPTY_HAND.get()));
+                    List.copyOf(VersionedClientConfig.Behaviour.AutoSwitch.SwitchCondition.HELD_ITEM_WHITELIST.get()),
+                    ClientConfig.Behaviour.AutoSwitch.SwitchCondition.ALLOW_EMPTY_HAND.get()));
             STClientPlatform.INSTANCE.sendToServer(
                     new ForcedHotbarSlotSettingsPayload(ClientConfig.Behaviour.fixedHotbarSlot()));
             STClientPlatform.INSTANCE.sendToServer(

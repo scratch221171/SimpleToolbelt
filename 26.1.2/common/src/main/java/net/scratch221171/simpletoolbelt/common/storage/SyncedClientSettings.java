@@ -41,8 +41,8 @@ public final class SyncedClientSettings {
 
         public record Settings(List<String> entries, boolean allowEmptyHand) {
             public static final Settings DEFAULT = new Settings(
-                    VersionedClientConfig.Behaviour.AutoSwitchCondition.HELD_ITEM_WHITELIST.defaultValue(),
-                    ClientConfig.Behaviour.AutoSwitchCondition.ALLOW_EMPTY_HAND.defaultValue());
+                    VersionedClientConfig.Behaviour.AutoSwitch.SwitchCondition.HELD_ITEM_WHITELIST.defaultValue(),
+                    ClientConfig.Behaviour.AutoSwitch.SwitchCondition.ALLOW_EMPTY_HAND.defaultValue());
 
             public boolean allows(ItemStack held) {
                 if (held.isEmpty()) return allowEmptyHand;

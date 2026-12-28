@@ -89,8 +89,8 @@ public class ClientConfig {
 
         public static final ConfigEntries HUD = BUILDER.category(ConfigID.Client.HUD, Hud.ENTRIES);
 
-        public static final ConfigEntries AUTO_SWITCH_CONDITION =
-                BUILDER.category(ConfigID.Client.AUTO_SWITCH_CONDITION, AutoSwitchCondition.ENTRIES);
+        public static final ConfigEntries AUTO_SWITCH =
+                BUILDER.category(ConfigID.Client.AUTO_SWITCH, AutoSwitch.ENTRIES);
 
         public static final class RadialMenu {
             private static final ConfigEntryBuilder BUILDER = new ConfigEntryBuilder();
@@ -163,15 +163,24 @@ public class ClientConfig {
             return configured == 0 && isScrollAccessEnabled() ? DEFAULT_SLOT_FOR_SCROLL_ACCESS : configured;
         }
 
-        public static final class AutoSwitchCondition {
+        public static final class AutoSwitch {
             private static final ConfigEntryBuilder BUILDER = new ConfigEntryBuilder();
 
             public static final ConfigEntry.BooleanEntry RETURN_AFTER_AUTO_SWITCH = BUILDER.comment(
                             "After an auto switch, puts the tool back in the belt and returns to the previous item as soon as the attack key is released.")
-                    .define(ConfigID.Client.RETURN_AFTER_AUTO_SWITCH, false);
+                    .define(ConfigID.Client.RETURN_AFTER_AUTO_SWITCH, true);
 
-            public static final ConfigEntry.BooleanEntry ALLOW_EMPTY_HAND =
-                    BUILDER.define(ConfigID.Client.ALLOW_EMPTY_HAND, false);
+            public static final ConfigEntries SWITCH_CONDITION =
+                    BUILDER.category(ConfigID.Client.SWITCH_CONDITION, SwitchCondition.ENTRIES);
+
+            public static final class SwitchCondition {
+                private static final ConfigEntryBuilder BUILDER = new ConfigEntryBuilder();
+
+                public static final ConfigEntry.BooleanEntry ALLOW_EMPTY_HAND =
+                        BUILDER.define(ConfigID.Client.ALLOW_EMPTY_HAND, false);
+
+                public static final ConfigEntries ENTRIES = BUILDER.build();
+            }
 
             public static final ConfigEntries ENTRIES = BUILDER.build();
         }
