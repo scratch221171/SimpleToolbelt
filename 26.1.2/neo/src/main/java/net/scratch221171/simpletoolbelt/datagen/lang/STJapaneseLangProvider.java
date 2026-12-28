@@ -47,6 +47,9 @@ public class STJapaneseLangProvider extends STLangProvider {
         add(Const.LangKey.Screen.RADIAL_MENU_SCREEN_TITLE, "ラジアルメニュー");
         add(Const.LangKey.Screen.RADIAL_MENU_TOOLTIP_STOW, "これをしまう");
         add(Const.LangKey.Screen.RADIAL_MENU_TOOLTIP_STOW_ALL, "全てしまう");
+        add(Const.LangKey.Screen.RADIAL_MENU_RELEASE_TO_SELECT, "離して選択");
+        add(Const.LangKey.Screen.RADIAL_MENU_PLACE_IN_OFFHAND, "%s: オフハンド");
+        add(Const.LangKey.Screen.RADIAL_MENU_PLACE_IN_HOTBAR, "1-9: ホットバー");
         add(Const.LangKey.Screen.RADIAL_MENU_PAGE_INDEX, "ページ %s / %s");
         add(Const.LangKey.Screen.HUD_NO_HOTKEYS, "ホットキー未設定");
         add(Const.LangKey.Screen.KEYMAP_OPEN, "ホットキー");

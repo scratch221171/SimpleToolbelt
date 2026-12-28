@@ -4,23 +4,37 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.scratch221171.simpletoolbelt.Const;
 import net.scratch221171.simpletoolbelt.client.STKeyMappings;
+import net.scratch221171.simpletoolbelt.client.hud.ToolbeltHudEntries;
+import net.scratch221171.simpletoolbelt.client.keymap.PlacementKeys;
 import net.scratch221171.simpletoolbelt.client.keymap.RadialMenuMovement;
 import net.scratch221171.simpletoolbelt.client.keymap.ToolbeltKeyMap;
 import net.scratch221171.simpletoolbelt.client.network.ClientBeltCache;
 import net.scratch221171.simpletoolbelt.client.platform.STClientPlatform;
 import net.scratch221171.simpletoolbelt.common.STUtils;
+import net.scratch221171.simpletoolbelt.common.item.MenuOpenerItem;
 import net.scratch221171.simpletoolbelt.common.item.ToolbeltItem;
+import net.scratch221171.simpletoolbelt.common.network.PlaceBeltSlotPayload;
 import net.scratch221171.simpletoolbelt.common.network.SelectBeltSlotPayload;
 import net.scratch221171.simpletoolbelt.common.storage.ToolbeltContents;
 import net.scratch221171.simpletoolbelt.config.ClientConfig;
+import org.jspecify.annotations.Nullable;
 
 public class ToolbeltRadialMenuScreen extends RadialBeltScreen {
 
     private static final Map<UUID, Integer> LAST_PAGE = new HashMap<>();
+    private static final int HINT_MARGIN = 3;
+    private static final float HINT_SCALE = 0.75f;
+    private static final int HINT_COLOR = 0xFF808080;
+
+    private boolean hasPlaced = false;
+
+    private InputConstants.@Nullable Key heldPlacementKey = null;
 
     public ToolbeltRadialMenuScreen(UUID uuid) {
         super(Component.translatable(Const.LangKey.Screen.RADIAL_MENU_SCREEN_TITLE), uuid);
@@ -71,6 +85,7 @@ public class ToolbeltRadialMenuScreen extends RadialBeltScreen {
 
     @Override
     protected void renderForeground(GuiGraphics g, int mouseX, int mouseY) {
+        renderPlacementHint(g);
         hoveredSlot().ifPresent(slot -> {
             if (slot == SelectBeltSlotPayload.STOW_INDEX) {
                 g.renderTooltip(
@@ -82,6 +97,25 @@ public class ToolbeltRadialMenuScreen extends RadialBeltScreen {
                 readContents().ifPresent(contents -> renderSlotTooltip(g, contents, slot, mouseX, mouseY));
             }
         });
+    }
+
+    private Component hint() {
+        Component placements = ComponentUtils.formatList(PlacementKeys.hints(), Component.literal("  "));
+        // 一度でも配置すると、離しても閉じるだけになる
+        if (hasPlaced) return placements;
+
+        MutableComponent hint = Component.translatable(Const.LangKey.Screen.RADIAL_MENU_RELEASE_TO_SELECT);
+        return PlacementKeys.hints().isEmpty() ? hint : hint.append(" or ").append(placements);
+    }
+
+    private void renderPlacementHint(GuiGraphics g) {
+        Component hint = hint();
+        float y = height - HINT_MARGIN - font.lineHeight * HINT_SCALE;
+        g.pose().pushPose();
+        g.pose().translate(centerX(), y, 0);
+        g.pose().scale(HINT_SCALE, HINT_SCALE, 1);
+        g.drawString(font, hint, -font.width(hint) / 2, 0, HINT_COLOR);
+        g.pose().popPose();
     }
 
     private void renderSlotTooltip(GuiGraphics g, ToolbeltContents contents, int slot, int mouseX, int mouseY) {
@@ -104,7 +138,53 @@ public class ToolbeltRadialMenuScreen extends RadialBeltScreen {
     }
 
     @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        boolean isMenuKey = STKeyMappings.OPEN_RADIAL_MENU.matches(keyCode, scanCode);
+        return !isMenuKey && placeHoveredTool(InputConstants.getKey(keyCode, scanCode))
+                || super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        boolean isMenuKey = STKeyMappings.OPEN_RADIAL_MENU.matchesMouse(button);
+        return !isMenuKey && placeHoveredTool(InputConstants.Type.MOUSE.getOrCreate(button))
+                || super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    /** @return 配置に使うキーでなければfalse */
+    private boolean placeHoveredTool(InputConstants.Key key) {
+        OptionalInt target = PlacementKeys.targetSlot(key);
+        if (target.isEmpty()) return false;
+        // 押したままにしたときの連続入力で、次に合わせた道具まで出さない
+        if (key.equals(heldPlacementKey)) return true;
+
+        heldPlacementKey = key;
+        hoveredSlot().ifPresent(slot -> {
+            if (!canPlace(slot)) return;
+            hasPlaced = true;
+            ToolbeltHudEntries.forgetLastScrolled();
+            STClientPlatform.INSTANCE.sendSelectedHotbarSlotToServer();
+            STClientPlatform.INSTANCE.sendToServer(new PlaceBeltSlotPayload(beltId, slot, target.getAsInt()));
+        });
+        return true;
+    }
+
+    private boolean canPlace(int slot) {
+        if (slot == SelectBeltSlotPayload.STOW_INDEX) return false;
+        return readContents()
+                .map(contents ->
+                        contents.getCurrent(slot).isEmpty() ? contents.getInitial(slot) : contents.getCurrent(slot))
+                .filter(tool -> !tool.isEmpty() && !(tool.getItem() instanceof MenuOpenerItem))
+                .isPresent();
+    }
+
+    private void onReleased(InputConstants.Key key) {
+        if (key.equals(heldPlacementKey)) heldPlacementKey = null;
+    }
+
+    @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+        onReleased(InputConstants.getKey(keyCode, scanCode));
         if (STKeyMappings.OPEN_RADIAL_MENU.matches(keyCode, scanCode)) {
             confirmSelection();
             return true;
@@ -114,6 +194,7 @@ public class ToolbeltRadialMenuScreen extends RadialBeltScreen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        onReleased(InputConstants.Type.MOUSE.getOrCreate(button));
         // サイドボタン対応
         if (STKeyMappings.OPEN_RADIAL_MENU.matchesMouse(button)) {
             confirmSelection();
@@ -123,8 +204,11 @@ public class ToolbeltRadialMenuScreen extends RadialBeltScreen {
     }
 
     private void confirmSelection() {
-        hoveredSlot()
-                .ifPresent(slot -> STClientPlatform.INSTANCE.sendToServer(new SelectBeltSlotPayload(beltId, slot)));
+        // 離したときにも持ち替えると、せっかくの配置が崩れる
+        if (!hasPlaced) {
+            hoveredSlot()
+                    .ifPresent(slot -> STClientPlatform.INSTANCE.sendToServer(new SelectBeltSlotPayload(beltId, slot)));
+        }
         onClose();
     }
 }

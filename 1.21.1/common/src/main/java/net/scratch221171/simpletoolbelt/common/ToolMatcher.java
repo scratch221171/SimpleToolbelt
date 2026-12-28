@@ -46,12 +46,21 @@ public final class ToolMatcher {
                 .noneMatch(other -> countDifferences(contents.getInitial(other), stack) < differences);
     }
 
+    /** 取り出したアイテムを探す範囲 */
+    public static IntStream searchedSlots() {
+        return IntStream.concat(IntStream.range(0, Inventory.INVENTORY_SIZE), IntStream.of(Inventory.SLOT_OFFHAND));
+    }
+
     /** @return 空き枠slotに戻るアイテムのうち、最も似ているものの位置。同数なら手持ちを優先する。なければ-1 */
     public static int findItemFor(ToolbeltContents contents, int slot, Inventory inventory) {
-        IntStream mainHandFirst =
-                IntStream.concat(IntStream.of(inventory.selected), IntStream.range(0, Inventory.INVENTORY_SIZE));
+        return findItemFor(contents, slot, inventory, inventory.selected);
+    }
+
+    /** @param preferredSlot 同じくらい似ているものがほかにもあるとき、優先する位置 */
+    public static int findItemFor(ToolbeltContents contents, int slot, Inventory inventory, int preferredSlot) {
+        IntStream candidates = IntStream.concat(IntStream.of(preferredSlot, inventory.selected), searchedSlots());
         return fewestDifferences(
-                mainHandFirst.distinct().filter(i -> belongsTo(contents, slot, inventory.getItem(i))),
+                candidates.distinct().filter(i -> belongsTo(contents, slot, inventory.getItem(i))),
                 i -> countDifferences(contents.getInitial(slot), inventory.getItem(i)));
     }
 

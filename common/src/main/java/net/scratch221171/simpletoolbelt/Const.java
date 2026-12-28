@@ -40,6 +40,7 @@ public final class Const {
             public static final String SELECT_BELT_SLOT = "select_belt_slot";
             public static final String SCROLL_TO_BELT_SLOT = "scroll_to_belt_slot";
             public static final String STOW_FORCED_HOTBAR_SLOT = "stow_forced_hotbar_slot";
+            public static final String PLACE_BELT_SLOT = "place_belt_slot";
             public static final String PICK_FROM_BELT = "pick_from_belt";
             public static final String FINISH_MINING = "finish_mining";
             public static final String REQUEST_BELT_CONTENTS = "request_belt_contents";
@@ -106,6 +107,9 @@ public final class Const {
             public static final String RADIAL_MENU_SCREEN_TITLE = define(PREFIX, "radialMenu.title");
             public static final String RADIAL_MENU_TOOLTIP_STOW_ALL = define(PREFIX, "radialMenu.tooltip.stowAll");
             public static final String RADIAL_MENU_TOOLTIP_STOW = define(PREFIX, "radialMenu.tooltip.stow");
+            public static final String RADIAL_MENU_RELEASE_TO_SELECT = define(PREFIX, "radialMenu.releaseToSelect");
+            public static final String RADIAL_MENU_PLACE_IN_OFFHAND = define(PREFIX, "radialMenu.placeInOffhand");
+            public static final String RADIAL_MENU_PLACE_IN_HOTBAR = define(PREFIX, "radialMenu.placeInHotbar");
             public static final String RADIAL_MENU_PAGE_INDEX = define(PREFIX, "radialMenu.pageIndex");
             public static final String HUD_NO_HOTKEYS = define(PREFIX, "hud.noHotkeys");
             public static final String KEYMAP_OPEN = define(PREFIX, "keymap.open");

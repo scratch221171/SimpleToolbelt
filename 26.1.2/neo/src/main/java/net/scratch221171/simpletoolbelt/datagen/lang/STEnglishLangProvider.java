@@ -49,6 +49,9 @@ public class STEnglishLangProvider extends STLangProvider {
         add(Const.LangKey.Screen.RADIAL_MENU_SCREEN_TITLE, "Radial Menu");
         add(Const.LangKey.Screen.RADIAL_MENU_TOOLTIP_STOW, "Stow This");
         add(Const.LangKey.Screen.RADIAL_MENU_TOOLTIP_STOW_ALL, "Stow All");
+        add(Const.LangKey.Screen.RADIAL_MENU_RELEASE_TO_SELECT, "Release to select");
+        add(Const.LangKey.Screen.RADIAL_MENU_PLACE_IN_OFFHAND, "%s: Offhand");
+        add(Const.LangKey.Screen.RADIAL_MENU_PLACE_IN_HOTBAR, "1-9: Hotbar");
         add(Const.LangKey.Screen.RADIAL_MENU_PAGE_INDEX, "Page %s / %s");
         add(Const.LangKey.Screen.HUD_NO_HOTKEYS, "No hotkeys set");
         add(Const.LangKey.Screen.KEYMAP_OPEN, "Hotkeys");

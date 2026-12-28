@@ -5,7 +5,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Inventory;
@@ -46,7 +45,7 @@ public final class ToolbeltHudEntries {
 
         private boolean isInInventory(Player player) {
             Inventory inv = player.getInventory();
-            return IntStream.range(0, Inventory.INVENTORY_SIZE)
+            return ToolMatcher.searchedSlots()
                     .anyMatch(i -> ToolMatcher.belongsTo(contents, ref.slot(), inv.getItem(i)));
         }
     }

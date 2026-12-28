@@ -2,17 +2,18 @@ package net.scratch221171.simpletoolbelt.common.item;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 final class MainInventoryInserter {
     private final Inventory inventory;
-    private final int excludedSlot;
+    private final int[] excludedSlots;
 
-    MainInventoryInserter(Inventory inventory, int excludedSlot) {
+    MainInventoryInserter(Inventory inventory, int... excludedSlots) {
         this.inventory = inventory;
-        this.excludedSlot = excludedSlot;
+        this.excludedSlots = excludedSlots;
     }
 
     record Placement(int slot, int count) {}
@@ -51,7 +52,8 @@ final class MainInventoryInserter {
 
     private int freeSpaceAt(int slot, ItemStack stack) {
         ItemStack existing = inventory.getItem(slot);
-        if (slot == excludedSlot || !inventory.canPlaceItem(slot, stack)) return 0;
+        if (IntStream.of(excludedSlots).anyMatch(excluded -> excluded == slot)) return 0;
+        if (!inventory.canPlaceItem(slot, stack)) return 0;
         if (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(existing, stack)) return 0;
         return Math.max(0, inventory.getMaxStackSize(stack) - existing.getCount());
     }

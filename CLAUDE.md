@@ -79,6 +79,8 @@ A belt `ItemStack` carries only a UUID (`BELT_ID`) and `EXTRA_PAGES`. Contents a
 
 In the other direction, `belongsTo` excludes an item that fits another empty slot strictly better, so that a Silk Touch pickaxe is not picked for the slot of a Fortune one. Ties are kept, or one of two identical tools could not be selected. The HUD uses the same rule; the menu slots only check `canReturn`, because the player chooses the slot. A menu slot that holds a tool accepts any item except a belt: vanilla swaps the two, and `writeBack` updates the reservation. A slot whose tool is taken out refuses other items, so that the reservation is not lost by accident.
 
+Taken-out tools are searched for in `ToolMatcher.searchedSlots`: the main inventory, then the offhand. The main hand wins ties.
+
 `initial` must stay what the item looked like last, so take tools out with `withTakenOut` and put them back with `withReturned`, which update both lists.
 
 ### Selecting a tool
@@ -90,6 +92,8 @@ The radial menu and hotkeys send `SelectBeltSlotPayload` (slot `-1` = stow all) 
 **Pick block:** when the picked block is only in a belt, it is taken out through `applySelection`. In 1.20.1 and 1.21.1 the search runs on the client (`MinecraftMixin`), which sends the item in `PickFromBeltPayload`, not the slot number, as its cached contents may be outdated. In 26.1.2 the search runs on the server: the stack is moved from the belt to the hand first, and vanilla then finds and selects it.
 
 **Right-clicking a belt with an item on the cursor** inserts it (`ToolbeltItem.overrideOtherStackedOnMe`). The client does not predict the result. The creative inventory screen keeps the vanilla behaviour, because only the client knows the cursor item there.
+
+**Placing from the radial menu:** the offhand key and the hotbar keys send `PlaceBeltSlotPayload`, which ends in `ToolbeltItem.place`. The selected hotbar slot never changes. The displaced item is stashed anywhere but the target and the selected slot, as filling an empty hand would change the held item. After a placement, releasing the menu key only closes the menu. `PlacementKeys` yields to belt hotkeys on the same key; the screen must not return `true` for those, or `ToolbeltKeyDispatcher` never sees them on NeoForge and Forge.
 
 ### Moving while the radial menu is open
 

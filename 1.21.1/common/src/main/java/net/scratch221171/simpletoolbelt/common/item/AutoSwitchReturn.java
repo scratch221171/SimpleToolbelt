@@ -3,7 +3,6 @@ package net.scratch221171.simpletoolbelt.common.item;
 import com.google.common.collect.MapMaker;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -123,10 +122,7 @@ public final class AutoSwitchReturn {
             ToolbeltItem.save(player, beltId, result);
             ToolbeltItem.playSound(player, SoundEvents.BUNDLE_INSERT);
         }
-        if (previousSelected != toolHotbarSlot) {
-            inv.selected = previousSelected;
-            player.connection.send(new ClientboundSetCarriedItemPacket(previousSelected));
-        }
+        if (previousSelected != toolHotbarSlot) ToolbeltItem.reselect(player, previousSelected);
     }
 
     /** @return 元の持ち物が、しまった場所に見つからなければ、何も動かさずにnull */
