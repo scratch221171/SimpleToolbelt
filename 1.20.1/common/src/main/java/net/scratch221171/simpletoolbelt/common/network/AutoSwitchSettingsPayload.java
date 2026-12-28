@@ -7,8 +7,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.scratch221171.simpletoolbelt.common.storage.SyncedClientSettings;
 
 public record AutoSwitchSettingsPayload(List<String> entries, boolean allowEmptyHand) implements STPayload {
-    private static final int MAX_ENTRY_LENGTH = 256;
-    private static final int MAX_ENTRIES = 64;
+    private static final int MAX_ENTRY_LENGTH = 128;
+    private static final int MAX_ENTRIES = 200;
+
+    /** 上限を超えたまま送ると接続が切れる */
+    public AutoSwitchSettingsPayload {
+        entries = entries.stream()
+                .filter(entry -> entry.length() <= MAX_ENTRY_LENGTH)
+                .limit(MAX_ENTRIES)
+                .toList();
+    }
 
     public AutoSwitchSettingsPayload(FriendlyByteBuf buffer) {
         this(

@@ -12,15 +12,26 @@ import net.scratch221171.simpletoolbelt.common.storage.SyncedClientSettings;
 import org.jspecify.annotations.NonNull;
 
 public record AutoSwitchSettingsPayload(List<String> entries, boolean allowEmptyHand) implements CustomPacketPayload {
+    private static final int MAX_ENTRY_LENGTH = 128;
+    private static final int MAX_ENTRIES = 200;
+
     public static final Type<AutoSwitchSettingsPayload> TYPE =
             new Type<>(STUtils.id(Const.ID.Payload.AUTO_SWITCH_SETTINGS));
 
     public static final StreamCodec<ByteBuf, AutoSwitchSettingsPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.stringUtf8(256).apply(ByteBufCodecs.list(64)),
+            ByteBufCodecs.stringUtf8(MAX_ENTRY_LENGTH).apply(ByteBufCodecs.list(MAX_ENTRIES)),
             AutoSwitchSettingsPayload::entries,
             ByteBufCodecs.BOOL,
             AutoSwitchSettingsPayload::allowEmptyHand,
             AutoSwitchSettingsPayload::new);
+
+    /** 上限を超えたまま送ると接続が切れる */
+    public AutoSwitchSettingsPayload {
+        entries = entries.stream()
+                .filter(entry -> entry.length() <= MAX_ENTRY_LENGTH)
+                .limit(MAX_ENTRIES)
+                .toList();
+    }
 
     public static void handle(AutoSwitchSettingsPayload payload, ServerPlayer player) {
         SyncedClientSettings.AutoSwitchSettings.set(
