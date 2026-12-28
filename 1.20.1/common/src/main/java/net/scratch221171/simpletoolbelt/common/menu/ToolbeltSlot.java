@@ -25,6 +25,8 @@ public class ToolbeltSlot extends Slot {
         if (stack.getItem() instanceof ToolbeltItem) {
             return false;
         }
+        // 入れ替えれば予約も新しい道具になる。空なら取り出し中なので、予約を誤って消さないように守る
+        if (hasItem()) return true;
         ItemStack init = initial.get();
         if (!init.isEmpty()) {
             return ToolMatcher.canReturn(init, stack);
