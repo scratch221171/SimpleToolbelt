@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -21,6 +22,7 @@ import net.scratch221171.simpletoolbelt.common.STUtils;
 import net.scratch221171.simpletoolbelt.common.network.STPayloads;
 import net.scratch221171.simpletoolbelt.common.registry.STItems;
 import net.scratch221171.simpletoolbelt.common.registry.STRegistries;
+import net.scratch221171.simpletoolbelt.compat.trinkets.ToolbeltTrinket;
 import net.scratch221171.simpletoolbelt.config.VersionedModConfigs;
 import net.scratch221171.simpletoolbelt.mdk.config.PlatformConfigRegistrar;
 import net.scratch221171.simpletoolbelt.mdk.config.VersionedConfigSpec;
@@ -34,6 +36,7 @@ public class SimpleToolbelt implements ModInitializer {
         PlatformConfigRegistrar.registerAll(Const.MOD_ID, VersionedConfigSpec.bindAll(VersionedModConfigs.ALL));
 
         STRegistries.init();
+        if (FabricLoader.getInstance().isModLoaded("trinkets")) ToolbeltTrinket.register();
         FabricPlatform.registerAttachments();
         registerPayloads();
 
