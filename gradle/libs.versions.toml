@@ -32,5 +32,6 @@ forgeconfigscreens = { module = "maven.modrinth:forge-config-screens" }
 modmenu = { module = "maven.modrinth:modmenu" }
 
 trinkets = { module = "dev.emi:trinkets" }
+trinkets-updated = { module = "maven.modrinth:trinkets-updated" }
 curios-forge = { module = "top.theillusivec4.curios:curios-forge" }
 curios-neoforge = { module = "top.theillusivec4.curios:curios-neoforge" }

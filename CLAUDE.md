@@ -2,12 +2,12 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Simple Toolbelt is a mod for Minecraft 1.20.1 (Forge), 1.21.1 (NeoForge and Fabric) and 26.1.2 (NeoForge): a toolbelt item whose tools are switched from a radial menu or hotkeys, with each tool returning to its own slot. Accessory slots are optional integrations: Curios on Forge and NeoForge, Trinkets on Fabric.
+Simple Toolbelt is a mod for Minecraft 1.20.1 (Forge), 1.21.1 and 26.1.2 (NeoForge and Fabric): a toolbelt item whose tools are switched from a radial menu or hotkeys, with each tool returning to its own slot. Accessory slots are optional integrations: Curios on Forge and NeoForge, Trinkets on Fabric (its fork Trinkets Updated in 26.1.2).
 
 ## Commands
 
 ```bash
-# projects: 1.20.1-forge, 1.21.1-neo, 1.21.1-fabric, 26.1.2-neo (runData does not exist for fabric)
+# projects: 1.20.1-forge, 1.21.1-neo, 1.21.1-fabric, 26.1.2-neo, 26.1.2-fabric (runData does not exist for fabric)
 ./gradlew :1.21.1-neo:build        # build the mod (jar in 1.21.1/neo/build/libs)
 ./gradlew :1.21.1-neo:compileJava  # quick compile check
 ./gradlew :1.21.1-neo:runClient    # launch the game with the mod
@@ -23,13 +23,13 @@ Simple Toolbelt is a mod for Minecraft 1.20.1 (Forge), 1.21.1 (NeoForge and Fabr
 
 ## Repository layout
 
-The repo is derived from the multi-version template `Meatwo310/custom-mdk`. Only the projects enabled in `settings.gradle.kts` are built: `common`, `1.20.1-common`, `1.20.1-forge`, `1.21.1-common`, `1.21.1-neo`, `1.21.1-fabric`, `26.1.2-common` and `26.1.2-neo`. The other version/loader directories (including `1.21.1/forge` and `26.1.2/fabric`) are unported template code using the `examplemod` package; ignore them unless porting.
+The repo is derived from the multi-version template `Meatwo310/custom-mdk`. Only the projects enabled in `settings.gradle.kts` are built: `common`, `1.20.1-common`, `1.20.1-forge`, `1.21.1-common`, `1.21.1-neo`, `1.21.1-fabric`, `26.1.2-common`, `26.1.2-neo` and `26.1.2-fabric`. The other version/loader directories (including `1.21.1/forge` and `1.20.1/fabric`) are unported template code using the `examplemod` package; ignore them unless porting.
 
 - `common/`: code independent of the Minecraft version (`Const`, config declarations and framework). No Minecraft classes here.
 - `1.21.1/common/`: almost all of the mod, including client code, assets and generated resources. It compiles against vanilla only, so NeoForge APIs and extension methods are unavailable.
 - `1.21.1/neo/`: entry points, event subscribers, platform implementations, mixins, Curios support and datagen.
 - `1.21.1/fabric/`: the same for Fabric. `src/main` cannot see client classes; client code goes in `src/client`. The config API comes from Forge Config API Port, a required dependency. The Trinkets slot data in `src/main/resources/data/trinkets` is hand-written, as Fabric has no datagen here. Accessories users are supported through its Compatibility Layer, which wraps Trinkets.
-- `26.1.2/common/`, `26.1.2/neo/`, `1.20.1/common/` and `1.20.1/forge/`: ports of the 1.21.1 counterparts, mostly with the same class names. Nothing is shared between versions except the top-level `common/`, so make a change to the mod in every version. 1.20.1 is compiled for Java 17.
+- `26.1.2/common/`, `26.1.2/neo/`, `26.1.2/fabric/`, `1.20.1/common/` and `1.20.1/forge/`: ports of the 1.21.1 counterparts, mostly with the same class names. Nothing is shared between versions except the top-level `common/`, so make a change to the mod in every version. 1.20.1 is compiled for Java 17.
 - Besides `src/main` there are `src/config` (config code) and `src/configClient` (config screen) source sets.
 - `buildSrc/`: Gradle convention plugins. Mod metadata values live in the root `gradle.properties`, dependency versions in each subproject's `gradle.properties`, and the mod version in `version.txt` (bumped by the Release workflow).
 
@@ -45,7 +45,8 @@ Common code reaches the loader through `STPlatform` and, on the client only, `ST
 - Payloads are listed once in `STPayloads.registerAll`; each loader supplies a `Registrar` that calls the handlers on the main thread.
 - `STEvents`, `STClientEvents`, `HotbarScrollHandler` and `ToolbeltKeyDispatcher` are plain methods. `NeoEvents` and `NeoClientEvents` subscribe to the loader events and call them.
 - On Fabric the entry points register the callbacks. Where Fabric API has no equivalent event (key, mouse, scroll, HUD order), the mixins in `client.mixin` call the same methods.
-- The two menu mixins are duplicated in both loader projects, so change them together.
+- In 26.1.2 Fabric the HUD is registered through `HudElementRegistry`, and Trinkets Updated has the mod ID `trinkets_updated` and the API package `eu.pb4.trinkets.api`, while its data still lives in `data/trinkets`.
+- The two menu mixins are duplicated in every loader project, so change them together.
 - A Fabric client can join a server without this mod, so `FabricClientPlatform.sendToServer` drops payloads the server does not accept.
 
 ### Belt contents live on the server, not in the item
