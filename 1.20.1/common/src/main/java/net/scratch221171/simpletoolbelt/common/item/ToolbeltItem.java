@@ -151,8 +151,6 @@ public class ToolbeltItem extends Item {
                     .withStyle(ChatFormatting.DARK_GRAY));
             tooltipComponents.add(
                     Component.translatable(Const.LangKey.Item.TOOLBELT_HINT).withStyle(ChatFormatting.GRAY));
-            tooltipComponents.add(
-                    Component.translatable(Const.LangKey.Item.INSERT_HINT).withStyle(ChatFormatting.GRAY));
             int extra = STItemData.getExtraPages(stack);
             if (extra > 0) {
                 tooltipComponents.add(Component.translatable(

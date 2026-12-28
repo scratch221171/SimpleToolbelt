@@ -75,10 +75,8 @@ public final class Const {
             public static final String INITIALIZING_UUID = define(PREFIX, ID.Item.TOOLBELT + "InitializingUUID");
             public static final String SHIFT_FOR_MORE_INFO = define(PREFIX, ID.Item.TOOLBELT + "ShiftKey");
             public static final String TOOLBELT_HINT = define(PREFIX, ID.Item.TOOLBELT + "Hint");
-            public static final String INSERT_HINT = define(PREFIX, ID.Item.TOOLBELT + "InsertHint");
             public static final String EXTRA_PAGE = define(PREFIX, ID.Item.TOOLBELT + "ExtraPage");
             public static final String ENERGY = define(PREFIX, ID.Item.TOOLBELT + "Energy");
-            public static final String FORCED_HOTBAR_SLOT = define(PREFIX, ID.Item.TOOLBELT + "ForcedHotbarSlot");
             public static final String SCROLL_ACCESS = define(PREFIX, ID.Item.TOOLBELT + "ScrollAccess");
             public static final String SCROLL_ACCESS_NEEDS_HOTKEY =
                     define(PREFIX, ID.Item.TOOLBELT + "ScrollAccess.needsHotkey");
@@ -89,8 +87,6 @@ public final class Const {
                     define(PREFIX, ID.Item.TOOLBELT + "AlreadyTakenOut.stow");
             public static final String ALREADY_TAKEN_OUT_EQUIP =
                     define(PREFIX, ID.Item.TOOLBELT + "AlreadyTakenOut.equip");
-            public static final String RETURN_TO_PREVIOUS = define(PREFIX, ID.Item.TOOLBELT + "ReturnToPrevious");
-            public static final String KEY_UNASSIGNED = define(PREFIX, ID.Item.TOOLBELT + "KeyUnassigned");
             public static final String TOGGLE_AUTO_SWITCH = define(PREFIX, ID.Item.TOOLBELT + "ToggleAutoSwitch");
             public static final String INVENTORY_FULL = define(PREFIX, ID.Item.TOOLBELT + "InventoryFull");
             public static final String AUTO_SWITCH_FAILED = define(PREFIX, ID.Item.TOOLBELT + "AutoSwitchFailed");

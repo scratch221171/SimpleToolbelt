@@ -21,18 +21,14 @@ public class STJapaneseLangProvider extends STLangProvider {
         add(Const.LangKey.Item.INITIALIZING_UUID, "初期化中...");
         add(Const.LangKey.Item.SHIFT_FOR_MORE_INFO, "[%s]を押してさらに表示");
         add(Const.LangKey.Item.TOOLBELT_HINT, "手に持って使用するか、GUI内で右クリックしてメニューを開きます。");
-        add(Const.LangKey.Item.INSERT_HINT, "カーソルでアイテムを持って右クリックすると、中に入ります。");
         add(Const.LangKey.Item.EXTRA_PAGE, "追加ページ: %s");
         add(Const.LangKey.Item.ENERGY, "エネルギー: %s / %s FE");
-        add(Const.LangKey.Item.FORCED_HOTBAR_SLOT, "固定スロット: %s");
         add(Const.LangKey.Item.SCROLL_ACCESS, "HUDへのスクロール: %s");
         add(Const.LangKey.Item.SCROLL_ACCESS_NEEDS_HOTKEY, "ベルト画面の「ホットキー」ボタンで割り当てると、HUDに表示されます");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT, "取り出し済みの道具を選んだ時: %s");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT_DO_NOTHING, "何もしない");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT_STOW, "しまう");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT_EQUIP, "手に持つ");
-        add(Const.LangKey.Item.RETURN_TO_PREVIOUS, "直前の持ち物に戻る: %s");
-        add(Const.LangKey.Item.KEY_UNASSIGNED, "未割り当て");
         add(Const.LangKey.Item.TOGGLE_AUTO_SWITCH, "自動切り替え: %s");
         add(Const.LangKey.Item.INVENTORY_FULL, "インベントリがいっぱいです！");
         add(Const.LangKey.Item.AUTO_SWITCH_FAILED, "自動持ち替え失敗：%s");
