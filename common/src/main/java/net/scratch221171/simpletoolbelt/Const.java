@@ -70,6 +70,7 @@ public final class Const {
             public static final String SHIFT_FOR_MORE_INFO = define(PREFIX, ID.Item.TOOLBELT + "ShiftKey");
             public static final String TOOLBELT_HINT = define(PREFIX, ID.Item.TOOLBELT + "Hint");
             public static final String EXTRA_PAGE = define(PREFIX, ID.Item.TOOLBELT + "ExtraPage");
+            public static final String ENERGY = define(PREFIX, ID.Item.TOOLBELT + "Energy");
             public static final String FORCED_HOTBAR_SLOT = define(PREFIX, ID.Item.TOOLBELT + "ForcedHotbarSlot");
             public static final String SCROLL_ACCESS = define(PREFIX, ID.Item.TOOLBELT + "ScrollAccess");
             public static final String SCROLL_ACCESS_HINT = define(PREFIX, ID.Item.TOOLBELT + "ScrollAccess.hint");

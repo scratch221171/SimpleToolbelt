@@ -120,6 +120,12 @@ public final class FabricPlatform implements STPlatform {
         return 1;
     }
 
+    /** Fabricには標準のエネルギーAPIがない */
+    @Override
+    public Optional<EnergyAmount> getEnergy(ItemStack stack) {
+        return Optional.empty();
+    }
+
     @Override
     public Path configDirectory() {
         return FabricLoader.getInstance().getConfigDir();

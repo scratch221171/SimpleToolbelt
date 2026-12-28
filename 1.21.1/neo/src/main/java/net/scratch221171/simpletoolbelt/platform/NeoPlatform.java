@@ -22,6 +22,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -95,6 +96,13 @@ public final class NeoPlatform implements STPlatform {
     @Override
     public float getXpRepairRatio(ItemStack stack) {
         return stack.getXpRepairRatio();
+    }
+
+    @Override
+    public Optional<EnergyAmount> getEnergy(ItemStack stack) {
+        return Optional.ofNullable(stack.getCapability(Capabilities.EnergyStorage.ITEM))
+                .map(energy -> new EnergyAmount(energy.getEnergyStored(), energy.getMaxEnergyStored()))
+                .filter(energy -> energy.capacity() > 0);
     }
 
     @Override

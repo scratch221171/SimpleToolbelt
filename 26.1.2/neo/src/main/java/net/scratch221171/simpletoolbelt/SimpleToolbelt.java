@@ -7,8 +7,11 @@ import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.scratch221171.simpletoolbelt.common.STUtils;
+import net.scratch221171.simpletoolbelt.common.energy.BeltEnergyHandler;
 import net.scratch221171.simpletoolbelt.common.registry.*;
 import net.scratch221171.simpletoolbelt.config.VersionedModConfigs;
 import net.scratch221171.simpletoolbelt.mdk.config.PlatformConfigRegistrar;
@@ -26,6 +29,15 @@ public class SimpleToolbelt {
         STAttachments.register(modEventBus);
 
         modEventBus.addListener(SimpleToolbelt::buildCreativeTabContents);
+        modEventBus.addListener(SimpleToolbelt::registerCapabilities);
+    }
+
+    private static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerItem(
+                Capabilities.Energy.ITEM,
+                (stack, access) -> new BeltEnergyHandler(access),
+                STItems.TOOLBELT.get(),
+                STItems.NETHERITE_TOOLBELT.get());
     }
 
     public static void buildCreativeTabContents(BuildCreativeModeTabContentsEvent event) {

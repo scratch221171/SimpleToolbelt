@@ -21,6 +21,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
@@ -111,6 +112,14 @@ public final class ForgePlatform implements STPlatform {
     @Override
     public float getXpRepairRatio(ItemStack stack) {
         return stack.getXpRepairRatio();
+    }
+
+    @Override
+    public Optional<EnergyAmount> getEnergy(ItemStack stack) {
+        return stack.getCapability(ForgeCapabilities.ENERGY)
+                .resolve()
+                .map(energy -> new EnergyAmount(energy.getEnergyStored(), energy.getMaxEnergyStored()))
+                .filter(energy -> energy.capacity() > 0);
     }
 
     @Override

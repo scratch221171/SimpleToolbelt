@@ -24,6 +24,7 @@
   "item.simpletoolbelt.toolbeltAlreadyTakenOut.equip": "手に持つ",
   "item.simpletoolbelt.toolbeltAlreadyTakenOut.stow": "しまう",
   "item.simpletoolbelt.toolbeltAutoSwitchFailed": "自動持ち替え失敗：%s",
+  "item.simpletoolbelt.toolbeltEnergy": "エネルギー: %s / %s FE",
   "item.simpletoolbelt.toolbeltExtraPage": "追加ページ: %s",
   "item.simpletoolbelt.toolbeltForcedHotbarSlot": "固定スロット: %s",
   "item.simpletoolbelt.toolbeltHint": "手に持って使用するか、GUI内で右クリックしてメニューを開きます。",

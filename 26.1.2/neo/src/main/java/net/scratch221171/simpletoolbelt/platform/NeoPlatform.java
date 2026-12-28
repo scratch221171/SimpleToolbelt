@@ -22,9 +22,11 @@ import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.scratch221171.simpletoolbelt.Const;
 import net.scratch221171.simpletoolbelt.common.item.NeoToolbeltItem;
 import net.scratch221171.simpletoolbelt.common.item.ToolbeltItem;
@@ -95,6 +97,13 @@ public final class NeoPlatform implements STPlatform {
     @Override
     public float getXpRepairRatio(ItemStack stack) {
         return stack.getXpRepairRatio();
+    }
+
+    @Override
+    public Optional<EnergyAmount> getEnergy(ItemStack stack) {
+        return Optional.ofNullable(ItemAccess.forStack(stack).getCapability(Capabilities.Energy.ITEM))
+                .map(energy -> new EnergyAmount(energy.getAmountAsLong(), energy.getCapacityAsLong()))
+                .filter(energy -> energy.capacity() > 0);
     }
 
     @Override

@@ -11,9 +11,11 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.scratch221171.simpletoolbelt.Const;
+import net.scratch221171.simpletoolbelt.common.energy.BeltContentsJournal;
 import net.scratch221171.simpletoolbelt.common.network.STPayloads;
 import net.scratch221171.simpletoolbelt.server.command.STCommands;
 
@@ -60,5 +62,10 @@ public class NeoEvents {
                 registrar.playToClient(type, codec, (payload, context) -> handler.accept(payload, context.player()));
             }
         });
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        BeltContentsJournal.clearAll();
     }
 }

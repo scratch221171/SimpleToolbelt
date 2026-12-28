@@ -54,8 +54,13 @@ public class ToolbeltStorage extends SavedData {
     }
 
     public void set(UUID id, ToolbeltContents contents) {
-        belts.put(id, contents);
+        setWithoutMarkingDirty(id, contents);
         setDirty();
+    }
+
+    /** 取り消される可能性がある変更に使う。確定したら{@link #setDirty}を呼ぶこと */
+    public void setWithoutMarkingDirty(UUID id, ToolbeltContents contents) {
+        belts.put(id, contents);
     }
 
     public static void update(ServerPlayer player, UUID id, ToolbeltContents contents) {

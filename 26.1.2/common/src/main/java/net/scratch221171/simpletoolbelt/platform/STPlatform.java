@@ -47,6 +47,9 @@ public interface STPlatform {
 
     float getXpRepairRatio(ItemStack stack);
 
+    /** FEを蓄えられないスタックでは空 */
+    Optional<EnergyAmount> getEnergy(ItemStack stack);
+
     Path configDirectory();
 
     @FunctionalInterface

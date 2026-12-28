@@ -26,6 +26,10 @@ public class ServerConfig {
         public static final ConfigEntry.BooleanEntry ALLOW_AUTO_SWITCH =
                 BUILDER.define(ConfigID.Server.ALLOW_AUTO_SWITCH, true);
 
+        public static final ConfigEntry.BooleanEntry ALLOW_ENERGY_CHARGING = BUILDER.comment(
+                        "Whether FE sent to a toolbelt charges the tools inside it. Has no effect on Fabric.")
+                .define(ConfigID.Server.ALLOW_ENERGY_CHARGING, true);
+
         public static final ConfigEntries ENTRIES = BUILDER.build();
     }
 

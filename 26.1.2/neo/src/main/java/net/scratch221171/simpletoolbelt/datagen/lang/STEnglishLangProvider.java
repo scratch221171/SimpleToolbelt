@@ -22,6 +22,7 @@ public class STEnglishLangProvider extends STLangProvider {
         add(Const.LangKey.Item.SHIFT_FOR_MORE_INFO, "Hold [%s] for more");
         add(Const.LangKey.Item.TOOLBELT_HINT, "Use while held, or right-click in a GUI to open the menu.");
         add(Const.LangKey.Item.EXTRA_PAGE, "Extra Pages: %s");
+        add(Const.LangKey.Item.ENERGY, "Energy: %s / %s FE");
         add(Const.LangKey.Item.FORCED_HOTBAR_SLOT, "Fixed Hotbar Slot: %s");
         add(Const.LangKey.Item.SCROLL_ACCESS, "Scroll to HUD: %s");
         add(Const.LangKey.Item.SCROLL_ACCESS_HINT, "Enable in the config to pick HUD tools by scrolling");

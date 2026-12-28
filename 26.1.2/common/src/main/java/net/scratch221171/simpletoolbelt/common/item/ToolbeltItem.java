@@ -40,6 +40,7 @@ import net.scratch221171.simpletoolbelt.common.storage.SyncedClientSettings;
 import net.scratch221171.simpletoolbelt.common.storage.ToolbeltContents;
 import net.scratch221171.simpletoolbelt.common.storage.ToolbeltStorage;
 import net.scratch221171.simpletoolbelt.config.ServerConfig;
+import net.scratch221171.simpletoolbelt.platform.EnergyAmount;
 import net.scratch221171.simpletoolbelt.platform.STPlatform;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -113,6 +114,7 @@ public class ToolbeltItem extends Item {
                                 Component.literal(String.valueOf(extra)).withStyle(ChatFormatting.GOLD))
                         .withStyle(ChatFormatting.GRAY));
             }
+            STPlatform.INSTANCE.getEnergy(stack).map(ToolbeltItem::energyLine).ifPresent(tooltip);
             ControlSettingsTooltip.lines().forEach(tooltip);
             tooltip.accept(Component.literal("UUID: " + stack.getOrDefault(STDataComponents.BELT_ID.get(), "undefined"))
                     .withStyle(ChatFormatting.DARK_GRAY));
@@ -122,6 +124,16 @@ public class ToolbeltItem extends Item {
                             Component.literal("Shift").withStyle(ChatFormatting.GRAY))
                     .withStyle(ChatFormatting.DARK_GRAY));
         }
+    }
+
+    private static Component energyLine(EnergyAmount energy) {
+        return Component.translatable(
+                        Const.LangKey.Item.ENERGY, highlighted(energy.stored()), highlighted(energy.capacity()))
+                .withStyle(ChatFormatting.GRAY);
+    }
+
+    private static Component highlighted(long number) {
+        return Component.literal(String.format("%,d", number)).withStyle(ChatFormatting.GOLD);
     }
 
     public static void openMenuNextTick(ServerPlayer player, ItemStack beltStack) {

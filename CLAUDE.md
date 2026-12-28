@@ -54,7 +54,7 @@ A belt `ItemStack` carries only a UUID (`BELT_ID`) and `EXTRA_PAGES`. Contents a
 
 - `ensureId` assigns the UUID; `resolve` grows the contents to the size the stack requires. Contents never shrink.
 - If saved data contains unreadable items (e.g. from a removed mod), `load` backs up the `.dat` file and blanks only those slots, so slot positions are preserved.
-- Write through `ToolbeltStorage.update`, not `set`, so that the player and anyone else viewing the belt are synced. Mending is the exception, see below.
+- Write through `ToolbeltStorage.update`, not `set`, so that the player and anyone else viewing the belt are synced. Mending and FE charging are the exception, see below.
 
 26.1.2 stores the contents in `<world>/data/simpletoolbelt/belts.dat`. When that file is missing, `LegacyToolbeltData` reads the 1.21.1 file (`data/simpletoolbelt_belts.dat`) and upgrades its items with DataFixerUpper; the old file is left in place.
 
@@ -100,9 +100,12 @@ Read the fixed slot through `ClientConfig.Behaviour.fixedHotbarSlot()`, not `FOR
 
 ### Changing tools inside the belt
 
-Mending replaces items in `current` without the player selecting anything. It saves with `ToolbeltStorage.set`, as sending the contents every time would be wasteful. Open menus pick the change up in `broadcastChanges`, and `ClientBeltCache` refreshes itself. Copy a stack before changing it and replace it with `withCurrent`; never mutate a stack inside `ToolbeltContents`, and do not save when nothing changed.
+Mending and FE charging replace items in `current` without the player selecting anything. Both save with `ToolbeltStorage.set`: there may be no player (a belt in a charger), and sending the contents every tick would be wasteful. Open menus pick the change up in `broadcastChanges`, and `ClientBeltCache` refreshes itself. Copy a stack before changing it and replace it with `withCurrent`; never mutate a stack inside `ToolbeltContents`, and do not save when nothing changed.
 
 - **Mending:** `STEvents.repairBeltTools` spends the XP left over after vanilla has repaired the equipment. Both the belt and the tool need Mending. The `ExperienceOrbMixin` of every loader project calls it, so change them together. It wraps the result inside `playerTouch`, because `repairPlayerItems` is recursive. Belts accept Mending on an anvil only, and are deliberately not in `minecraft:enchantable/durability`, which would also allow Unbreaking.
+- **FE charging:** `BeltEnergyStorage` (`BeltEnergyHandler` in 26.1.2) stores nothing itself and passes energy on to the tools in slot order. Fabric has no common energy API, so it is unsupported there and `allow_energy_charging` has no effect.
+- Energy capabilities are queried from the render thread too. Outside the server thread they must not touch `ToolbeltStorage`; they return a read-only value from `ClientBeltCache`, injected by the client entry point so that a dedicated server never loads it.
+- In 26.1.2 charging takes part in transactions. All belts with the same UUID share one `BeltContentsJournal`, otherwise rollbacks would restore the wrong contents. `ItemAccess.forStack` throws on empty stacks.
 
 ### Menu Opener
 

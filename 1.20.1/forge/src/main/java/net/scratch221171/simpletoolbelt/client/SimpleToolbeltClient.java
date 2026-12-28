@@ -1,5 +1,6 @@
 package net.scratch221171.simpletoolbelt.client;
 
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
@@ -15,10 +16,12 @@ import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.scratch221171.simpletoolbelt.client.gui.ToolbeltScreen;
 import net.scratch221171.simpletoolbelt.client.hud.ToolbeltHudLayer;
+import net.scratch221171.simpletoolbelt.client.network.ClientBeltCache;
 import net.scratch221171.simpletoolbelt.client.network.ClientSettingsSync;
 import net.scratch221171.simpletoolbelt.client.tooltip.ClientToolbeltTooltip;
 import net.scratch221171.simpletoolbelt.client.tooltip.ToolbeltTooltip;
 import net.scratch221171.simpletoolbelt.common.STUtils;
+import net.scratch221171.simpletoolbelt.common.energy.BeltEnergyStorage;
 import net.scratch221171.simpletoolbelt.common.item.MenuOpenerItem;
 import net.scratch221171.simpletoolbelt.common.registry.STItems;
 import net.scratch221171.simpletoolbelt.common.registry.STMenus;
@@ -30,6 +33,8 @@ public final class SimpleToolbeltClient {
 
     public static void init(IEventBus modEventBus) {
         ForgePlatform.setShiftKeyState(Screen::hasShiftDown);
+        BeltEnergyStorage.setClientContents(
+                id -> Minecraft.getInstance().isSameThread() ? ClientBeltCache.read(id) : Optional.empty());
 
         modEventBus.addListener((RegisterKeyMappingsEvent event) -> STKeyMappings.ALL.forEach(event::register));
         modEventBus.addListener((RegisterGuiOverlaysEvent event) -> event.registerAbove(
