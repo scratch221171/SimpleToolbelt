@@ -2,7 +2,7 @@
   "required": true,
   "package": "net.scratch221171.simpletoolbelt.client.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["GuiGraphicsExtractorAccessor", "GuiMixin", "KeyboardHandlerMixin", "MouseHandlerMixin", "MultiPlayerGameModeInvoker"],
+  "client": ["GuiGraphicsExtractorAccessor", "GuiMixin", "KeyMappingMixin", "KeyboardHandlerMixin", "MouseHandlerMixin", "MultiPlayerGameModeInvoker", "ToggleKeyMappingMixin"],
   "injectors": {
     "defaultRequire": 1
   },

@@ -46,7 +46,7 @@ Common code reaches the loader through `STPlatform` and, on the client only, `ST
 - `STEvents`, `STClientEvents`, `HotbarScrollHandler` and `ToolbeltKeyDispatcher` are plain methods. `NeoEvents` and `NeoClientEvents` subscribe to the loader events and call them.
 - On Fabric the entry points register the callbacks. Where Fabric API has no equivalent event (key, mouse, scroll, HUD order), the mixins in `client.mixin` call the same methods.
 - In 26.1.2 Fabric the HUD is registered through `HudElementRegistry`, and Trinkets Updated has the mod ID `trinkets_updated` and the API package `eu.pb4.trinkets.api`, while its data still lives in `data/trinkets`.
-- The mixins that are not specific to a loader (the two menu mixins, `ExperienceOrbMixin`, `ServerPlayerGameModeMixin`, and `MinecraftMixin` or, in 26.1.2, `ServerGamePacketListenerImplMixin`) are duplicated in every loader project, so change them together.
+- The mixins that are not specific to a loader (the two menu mixins, `ExperienceOrbMixin`, `ServerPlayerGameModeMixin`, `KeyMappingMixin`, and `MinecraftMixin` or, in 26.1.2, `ServerGamePacketListenerImplMixin`) are duplicated in every loader project, so change them together.
 - A Fabric client can join a server without this mod, so `FabricClientPlatform.sendToServer` drops payloads the server does not accept.
 
 ### Belt contents live on the server, not in the item
@@ -90,6 +90,13 @@ The radial menu and hotkeys send `SelectBeltSlotPayload` (slot `-1` = stow all) 
 **Pick block:** when the picked block is only in a belt, it is taken out through `applySelection`. In 1.20.1 and 1.21.1 the search runs on the client (`MinecraftMixin`), which sends the item in `PickFromBeltPayload`, not the slot number, as its cached contents may be outdated. In 26.1.2 the search runs on the server: the stack is moved from the belt to the hand first, and vanilla then finds and selects it.
 
 **Right-clicking a belt with an item on the cursor** inserts it (`ToolbeltItem.overrideOtherStackedOnMe`). The client does not predict the result. The creative inventory screen keeps the vanilla behaviour, because only the client knows the cursor item there.
+
+### Moving while the radial menu is open
+
+Opening a screen releases every key, and on NeoForge and Forge movement keys report `false` while any screen is open. `KeyMappingMixin` therefore makes `isDown` return the physical state of the movement keys while `ToolbeltRadialMenuScreen` is open. The decision is made in `RadialMenuMovement`, which checks the screen first, as `isDown` is called often.
+
+- NeoForge and Forge override `isDown` in `ToggleKeyMapping`, so they need `ToggleKeyMappingMixin` too. In 26.1.2 a mixin of the same name exists on both loaders, to read whether a toggle was on before the screen opened.
+- `RadialMenuMovement.keepWhile` carries the state over when the menu closes. Vanilla does not restore mouse buttons (or any key on macOS), and flips toggle keys that are held down.
 
 ### Returning after an auto switch
 

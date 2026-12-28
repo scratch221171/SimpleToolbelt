@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.scratch221171.simpletoolbelt.Const;
 import net.scratch221171.simpletoolbelt.client.STKeyMappings;
+import net.scratch221171.simpletoolbelt.client.keymap.RadialMenuMovement;
 import net.scratch221171.simpletoolbelt.client.keymap.ToolbeltKeyMap;
 import net.scratch221171.simpletoolbelt.client.network.ClientBeltCache;
 import net.scratch221171.simpletoolbelt.client.platform.STClientPlatform;
@@ -40,6 +41,11 @@ public class ToolbeltRadialMenuScreen extends RadialBeltScreen {
     public void removed() {
         LAST_PAGE.put(beltId, pageIndex);
         super.removed();
+    }
+
+    @Override
+    public void onClose() {
+        RadialMenuMovement.keepWhile(super::onClose);
     }
 
     @Override

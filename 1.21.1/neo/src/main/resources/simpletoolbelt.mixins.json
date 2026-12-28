@@ -11,8 +11,10 @@
   ],
   "client": [
        "GuiMixin",
+       "KeyMappingMixin",
        "MinecraftMixin",
-       "MultiPlayerGameModeInvoker"
+       "MultiPlayerGameModeInvoker",
+       "ToggleKeyMappingMixin"
   ],
   "injectors": {
     "defaultRequire": 1
