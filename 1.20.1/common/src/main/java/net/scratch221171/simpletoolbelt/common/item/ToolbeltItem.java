@@ -27,6 +27,7 @@ import net.minecraft.world.level.Level;
 import net.scratch221171.simpletoolbelt.Const;
 import net.scratch221171.simpletoolbelt.client.ClientBeltActions;
 import net.scratch221171.simpletoolbelt.common.STUtils;
+import net.scratch221171.simpletoolbelt.common.ToolMatcher;
 import net.scratch221171.simpletoolbelt.common.menu.ToolbeltMenu;
 import net.scratch221171.simpletoolbelt.common.network.SelectBeltSlotPayload;
 import net.scratch221171.simpletoolbelt.common.network.SyncBeltContentsPayload;
@@ -211,7 +212,7 @@ public class ToolbeltItem extends Item {
                 if (current.getItem() instanceof MenuOpenerItem) return;
                 result = takeOut(player, stored, slot, current, failed, true);
             } else if (!initial.isEmpty()) {
-                result = findAndEquip(player, stored, initial, failed, true);
+                result = findAndEquip(player, stored, slot, failed, true);
             } else {
                 return;
             }
@@ -229,34 +230,28 @@ public class ToolbeltItem extends Item {
         STUtils.findBelt(player, beltId).ifPresent(belt -> {
             ToolbeltContents stored = ToolbeltStorage.get(player.server).resolve(player, beltId, belt);
             ItemStack tool = player.getInventory().getItem(hotbarIndex);
-            int slot = findEmptySlotReservedFor(stored, tool);
+            int slot = ToolMatcher.findReturnSlot(stored, tool);
             if (slot < 0) return;
 
             player.getInventory().setItem(hotbarIndex, ItemStack.EMPTY);
-            ToolbeltContents result = stored.withCurrent(slot, tool);
+            ToolbeltContents result = stored.withReturned(slot, tool);
             ToolbeltStorage.update(player, beltId, result);
             ToolbeltMenu.refreshIfOpen(player, beltId, result);
         });
     }
 
-    private static int findEmptySlotReservedFor(ToolbeltContents stored, ItemStack stack) {
-        if (stack.isEmpty()) return -1;
-        for (int i = 0; i < stored.totalSize(); i++) {
-            if (stored.getCurrent(i).isEmpty() && STUtils.isSameItem(stored.getInitial(i), stack)) return i;
-        }
-        return -1;
-    }
-
     /** 「取り出し済みだが戻していない」スロットを全てインベントリから回収する */
     private static ToolbeltContents stowAll(ServerPlayer player, ToolbeltContents stored) {
-        boolean stowedAny = false;
-        for (int i = 0; i < stored.totalSize(); i++) {
-            if (!stored.getInitial(i).isEmpty() && stored.getCurrent(i).isEmpty()) {
-                stored = findAndStow(player, stored, i);
-                if (!stored.getCurrent(i).isEmpty()) stowedAny = true;
+        ToolbeltContents before = stored;
+        ToolbeltContents lastPass;
+        // 枠が埋まると、ほかの枠に戻るはずだったアイテムの行き先が変わる
+        do {
+            lastPass = stored;
+            for (int i = 0; i < stored.totalSize(); i++) {
+                if (stored.getCurrent(i).isEmpty()) stored = findAndStow(player, stored, i);
             }
-        }
-        if (stowedAny) playSound(player, SoundEvents.BUNDLE_INSERT);
+        } while (stored != lastPass);
+        if (stored != before) playSound(player, SoundEvents.BUNDLE_INSERT);
 
         return stored;
     }
@@ -279,7 +274,7 @@ public class ToolbeltItem extends Item {
                 playSound(player, SoundEvents.BUNDLE_INSERT);
                 yield stored;
             }
-            case FIND_AND_EQUIP -> findAndEquip(player, stored, initial, failed, false);
+            case FIND_AND_EQUIP -> findAndEquip(player, stored, slot, failed, false);
         };
     }
 
@@ -299,7 +294,7 @@ public class ToolbeltItem extends Item {
         int originalSelected = player.getInventory().selected;
         if (!byScroll) applyForcedHotbarSlot(player);
 
-        ToolbeltContents next = stashMainHand(player, stored);
+        ToolbeltContents next = stashMainHand(player, stored, slot);
         if (next == null) {
             if (!byScroll) {
                 player.getInventory().selected = originalSelected;
@@ -311,28 +306,27 @@ public class ToolbeltItem extends Item {
 
         player.setItemInHand(InteractionHand.MAIN_HAND, current.copy());
         if (!byScroll) playSound(player, SoundEvents.BUNDLE_REMOVE_ONE);
-        return next.withCurrent(slot, ItemStack.EMPTY);
+        return next.withTakenOut(slot);
     }
 
     @Nullable private static ToolbeltContents findAndEquip(
-            ServerPlayer player, ToolbeltContents stored, ItemStack initial, Component failed, boolean byScroll) {
-        // すでに持っているなら何もしない
-        if (STUtils.isSameItem(initial, player.getMainHandItem())) return stored;
-
+            ServerPlayer player, ToolbeltContents stored, int slot, Component failed, boolean byScroll) {
         Inventory inv = player.getInventory();
-        int found = findInInventory(inv, initial);
-        if (found < 0) return stored;
+        int found = ToolMatcher.findItemFor(stored, slot, inv);
+        // すでに持っているなら何もしない
+        if (found < 0 || found == inv.selected) return stored;
 
         // メインハンドが変わる
         if (!byScroll) applyForcedHotbarSlot(player);
 
         // 移動先に既に目的のアイテムがあるなら完了
-        if (STUtils.isSameItem(initial, player.getMainHandItem())) return stored;
+        found = ToolMatcher.findItemFor(stored, slot, inv);
+        if (found == inv.selected) return stored;
 
         ItemStack foundStack = inv.getItem(found);
         inv.setItem(found, ItemStack.EMPTY);
 
-        ToolbeltContents next = stashMainHand(player, stored);
+        ToolbeltContents next = stashMainHand(player, stored, slot);
         // 理論上は起きないが念のため
         if (next == null) {
             inv.setItem(found, foundStack);
@@ -349,13 +343,15 @@ public class ToolbeltItem extends Item {
      * メインハンドを退避する
      * ベルトに該当するinitialがあれば戻し、なければインベントリへ挿入
      * 挿入に失敗するとnull
+     *
+     * @param equippingSlot これから手に持つアイテムの枠。戻し先にはしない
      */
-    @Nullable private static ToolbeltContents stashMainHand(ServerPlayer player, ToolbeltContents stored) {
+    @Nullable private static ToolbeltContents stashMainHand(ServerPlayer player, ToolbeltContents stored, int equippingSlot) {
         ItemStack hand = player.getMainHandItem();
         if (hand.isEmpty()) return stored;
 
-        int reserved = findEmptySlotReservedFor(stored, hand);
-        if (reserved >= 0) return stored.withCurrent(reserved, hand.copy());
+        int reserved = ToolMatcher.findReturnSlot(stored.withInitial(equippingSlot, ItemStack.EMPTY), hand);
+        if (reserved >= 0) return stored.withReturned(reserved, hand);
 
         Inventory inv = player.getInventory();
         return new MainInventoryInserter(inv, inv.selected).insertAllOrNothing(hand) ? stored : null;
@@ -363,19 +359,12 @@ public class ToolbeltItem extends Item {
 
     private static ToolbeltContents findAndStow(Player player, ToolbeltContents stored, int slot) {
         Inventory inv = player.getInventory();
-        int found = findInInventory(inv, stored.getInitial(slot));
+        int found = ToolMatcher.findItemFor(stored, slot, inv);
         if (found < 0) return stored;
 
-        ToolbeltContents next = stored.withCurrent(slot, inv.getItem(found));
+        ToolbeltContents next = stored.withReturned(slot, inv.getItem(found));
         inv.setItem(found, ItemStack.EMPTY);
         return next;
-    }
-
-    private static int findInInventory(Inventory inv, ItemStack target) {
-        for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
-            if (STUtils.isSameItem(target, inv.getItem(i))) return i;
-        }
-        return -1;
     }
 
     private static void applyForcedHotbarSlot(ServerPlayer player) {

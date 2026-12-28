@@ -1,5 +1,7 @@
 package net.scratch221171.simpletoolbelt.common.menu;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.core.UUIDUtil;
@@ -15,6 +17,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.scratch221171.simpletoolbelt.common.ToolMatcher;
 import net.scratch221171.simpletoolbelt.common.item.ToolbeltItem;
 import net.scratch221171.simpletoolbelt.common.registry.STMenus;
 import net.scratch221171.simpletoolbelt.common.storage.ToolbeltContents;
@@ -127,15 +130,19 @@ public class ToolbeltMenu extends AbstractContainerMenu {
 
     /** 取り出し中のアイテムなら、空きスロットより優先して元のスロットへ戻す */
     private boolean moveToReservedSlot(ItemStack stack) {
+        int slot = ToolMatcher.findReturnSlot(displayedContents(), stack);
+        return slot >= 0 && this.moveItemStackTo(stack, slot, slot + 1, false);
+    }
+
+    private ToolbeltContents displayedContents() {
+        List<ItemStack> initial = new ArrayList<>();
+        List<ItemStack> current = new ArrayList<>();
         for (int i = 0; i < totalSize; i++) {
-            if (this.slots.get(i) instanceof ToolbeltSlot slot
-                    && !slot.hasItem()
-                    && slot.isReservedFor(stack)
-                    && this.moveItemStackTo(stack, i, i + 1, false)) {
-                return true;
-            }
+            if (!(this.slots.get(i) instanceof ToolbeltSlot slot)) continue;
+            initial.add(slot.getReservation());
+            current.add(slot.getItem());
         }
-        return false;
+        return new ToolbeltContents(initial, current);
     }
 
     @Override
@@ -223,10 +230,7 @@ public class ToolbeltMenu extends AbstractContainerMenu {
             if (ItemStack.matches(now, stored.getCurrent(i))) {
                 continue; // 変化なし -> 無視
             }
-            stored = stored.withCurrent(i, now.copy());
-            if (!now.isEmpty() && !ItemStack.isSameItemSameComponents(stored.getInitial(i), now)) {
-                stored = stored.withInitial(i, now.copy()); // 変更 -> 更新
-            } // 返却 ->、無視
+            stored = now.isEmpty() ? stored.withTakenOut(i) : stored.withReturned(i, now);
         }
 
         ToolbeltStorage.update(serverPlayer, beltId, stored);

@@ -72,7 +72,14 @@ A belt `ItemStack` carries only a UUID (`BELT_ID`) and `EXTRA_PAGES`. Contents a
 
 `ToolbeltContents` is an immutable pair of equally sized lists. `initial[i]` is the item the slot is reserved for; `current[i]` is what is in it now. `initial` set with `current` empty means "taken out", and the matching item may be returned there. Clicking such an empty slot in the menu clears the reservation.
 
-Matching uses `STCommonUtils.isSameItem` (item type and display name, not all components), so a tool still matches after its durability changes.
+`ToolMatcher` pairs items with reservations and keeps two questions apart:
+
+- **May it return?** (`canReturn`) Unstackable items need the same type and anvil name, and for potions, enchanted books and Menu Openers the same content. Stackable items must be equal in all data. Never refuse for any other difference: mods change tool data in ways this mod cannot interpret.
+- **Which slot?** Among the empty slots it may return to, the one with the fewest differing components (top-level NBT tags in 1.20.1) wins, then belt order. Components stored as a plain number (durability, FE) are not counted.
+
+In the other direction, `belongsTo` excludes an item that fits another empty slot strictly better, so that a Silk Touch pickaxe is not picked for the slot of a Fortune one. Ties are kept, or one of two identical tools could not be selected. The HUD uses the same rule; the menu slots only check `canReturn`, because the player chooses the slot.
+
+`initial` must stay what the item looked like last, so take tools out with `withTakenOut` and put them back with `withReturned`, which update both lists.
 
 ### Selecting a tool
 

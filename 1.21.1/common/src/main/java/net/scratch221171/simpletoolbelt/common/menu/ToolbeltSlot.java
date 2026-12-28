@@ -4,7 +4,7 @@ import java.util.function.Supplier;
 import net.minecraft.world.Container;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.scratch221171.simpletoolbelt.common.STUtils;
+import net.scratch221171.simpletoolbelt.common.ToolMatcher;
 import net.scratch221171.simpletoolbelt.common.item.ToolbeltItem;
 import org.jspecify.annotations.NonNull;
 
@@ -16,9 +16,8 @@ public class ToolbeltSlot extends Slot {
         this.initial = initial;
     }
 
-    public boolean isReservedFor(ItemStack stack) {
-        ItemStack init = initial.get();
-        return !init.isEmpty() && STUtils.isSameItem(stack, init);
+    public ItemStack getReservation() {
+        return initial.get();
     }
 
     @Override
@@ -28,7 +27,7 @@ public class ToolbeltSlot extends Slot {
         }
         ItemStack init = initial.get();
         if (!init.isEmpty()) {
-            return STUtils.isSameItem(stack, init);
+            return ToolMatcher.canReturn(init, stack);
         }
         return true;
     }

@@ -33,13 +33,6 @@ public final class STUtils {
         return false;
     }
 
-    public static boolean isSameItem(ItemStack stack1, ItemStack stack2) {
-        return ItemStack.isSameItem(stack1, stack2)
-                && stack1.getDisplayName()
-                        .getString()
-                        .equals(stack2.getDisplayName().getString());
-    }
-
     public static Optional<ItemStack> findAnyBelt(Player player) {
         return findAnyBeltWithCondition(player, stack -> true);
     }

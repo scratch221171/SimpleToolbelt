@@ -79,6 +79,15 @@ public record ToolbeltContents(List<ItemStack> initial, List<ItemStack> current)
         return new ToolbeltContents(initial, copy);
     }
 
+    /** 予約を最後に見た状態に保つため、initialも更新する */
+    public ToolbeltContents withTakenOut(int index) {
+        return withInitial(index, getCurrent(index).copy()).withCurrent(index, ItemStack.EMPTY);
+    }
+
+    public ToolbeltContents withReturned(int index, ItemStack stack) {
+        return withInitial(index, stack.copy()).withCurrent(index, stack.copy());
+    }
+
     public ToolbeltContents addSlot(int n) {
         List<ItemStack> add = Collections.nCopies(n, ItemStack.EMPTY);
         List<ItemStack> ini = new ArrayList<>(initial);

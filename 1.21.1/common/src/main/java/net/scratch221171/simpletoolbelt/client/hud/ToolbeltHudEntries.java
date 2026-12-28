@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Inventory;
@@ -14,32 +15,39 @@ import net.scratch221171.simpletoolbelt.client.keymap.ToolbeltKeyMap;
 import net.scratch221171.simpletoolbelt.client.keymap.ToolbeltKeyMap.SlotRef;
 import net.scratch221171.simpletoolbelt.client.network.ClientBeltCache;
 import net.scratch221171.simpletoolbelt.common.STUtils;
+import net.scratch221171.simpletoolbelt.common.ToolMatcher;
 import net.scratch221171.simpletoolbelt.common.item.MenuOpenerItem;
 import net.scratch221171.simpletoolbelt.common.network.SelectBeltSlotPayload;
+import net.scratch221171.simpletoolbelt.common.storage.ToolbeltContents;
 import net.scratch221171.simpletoolbelt.config.ClientConfig;
 import org.jspecify.annotations.Nullable;
 
 public final class ToolbeltHudEntries {
-    public record Entry(InputConstants.Key key, SlotRef ref, ItemStack initial, ItemStack current) {
+    public record Entry(InputConstants.Key key, SlotRef ref, ToolbeltContents contents) {
+        public ItemStack initial() {
+            return contents.getInitial(ref.slot());
+        }
+
+        public ItemStack current() {
+            return contents.getCurrent(ref.slot());
+        }
+
         private boolean isHeldBy(Player player) {
-            return !initial.isEmpty() && current.isEmpty() && STUtils.isSameItem(initial, player.getMainHandItem());
+            return current().isEmpty() && ToolMatcher.belongsTo(contents, ref.slot(), player.getMainHandItem());
         }
 
         boolean canScrollTo(Player player) {
-            return !opensScreenWhenSelected() && (!current.isEmpty() || isInInventory(player));
+            return !opensScreenWhenSelected() && (!current().isEmpty() || isInInventory(player));
         }
 
         private boolean opensScreenWhenSelected() {
-            return (current.isEmpty() ? initial : current).getItem() instanceof MenuOpenerItem;
+            return (current().isEmpty() ? initial() : current()).getItem() instanceof MenuOpenerItem;
         }
 
         private boolean isInInventory(Player player) {
-            if (initial.isEmpty()) return false;
             Inventory inv = player.getInventory();
-            for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
-                if (STUtils.isSameItem(initial, inv.getItem(i))) return true;
-            }
-            return false;
+            return IntStream.range(0, Inventory.INVENTORY_SIZE)
+                    .anyMatch(i -> ToolMatcher.belongsTo(contents, ref.slot(), inv.getItem(i)));
         }
     }
 
@@ -78,7 +86,7 @@ public final class ToolbeltHudEntries {
     private static Optional<Entry> toEntry(InputConstants.Key key, SlotRef ref) {
         return ClientBeltCache.read(ref.beltId())
                 .filter(c -> ref.slot() >= 0 && ref.slot() < c.totalSize())
-                .map(c -> new Entry(key, ref, c.getInitial(ref.slot()), c.getCurrent(ref.slot())));
+                .map(c -> new Entry(key, ref, c));
     }
 
     static boolean isScrollAccessActive(List<Entry> entries, Player player) {
