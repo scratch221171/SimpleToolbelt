@@ -5,6 +5,7 @@ import java.util.function.Function;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.scratch221171.simpletoolbelt.client.ClientBeltActions;
 import net.scratch221171.simpletoolbelt.client.network.ClientBeltCache;
 
 public class STPayloads {
@@ -37,6 +38,8 @@ public class STPayloads {
                 OpenBeltMenuInCreativePayload::new,
                 OpenBeltMenuInCreativePayload::handle);
         registrar.toServer(
+                InsertInCreativePayload.class, InsertInCreativePayload::new, InsertInCreativePayload::handle);
+        registrar.toServer(
                 ToggleAutoSwitchPayload.class, ToggleAutoSwitchPayload::new, ToggleAutoSwitchPayload::handle);
         registrar.toServer(
                 AutoSwitchSettingsPayload.class, AutoSwitchSettingsPayload::new, AutoSwitchSettingsPayload::handle);
@@ -54,5 +57,9 @@ public class STPayloads {
                 SyncBeltContentsPayload::new,
                 // client依存防止のため、ラムダのまま
                 (payload, player) -> ClientBeltCache.handleSync(payload, player));
+        registrar.toClient(
+                CreativeInsertResultPayload.class,
+                CreativeInsertResultPayload::new,
+                (payload, player) -> ClientBeltActions.onInsertedInCreative(payload.insertedCount()));
     }
 }

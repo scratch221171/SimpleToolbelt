@@ -6,6 +6,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.scratch221171.simpletoolbelt.client.ClientBeltActions;
 import net.scratch221171.simpletoolbelt.client.network.ClientBeltCache;
 
 public class STPayloads {
@@ -45,6 +46,8 @@ public class STPayloads {
                 OpenBeltMenuInCreativePayload.STREAM_CODEC,
                 OpenBeltMenuInCreativePayload::handle);
         registrar.toServer(
+                InsertInCreativePayload.TYPE, InsertInCreativePayload.STREAM_CODEC, InsertInCreativePayload::handle);
+        registrar.toServer(
                 ToggleAutoSwitchPayload.TYPE, ToggleAutoSwitchPayload.STREAM_CODEC, ToggleAutoSwitchPayload::handle);
         registrar.toServer(
                 AutoSwitchSettingsPayload.TYPE,
@@ -63,5 +66,9 @@ public class STPayloads {
                 SyncBeltContentsPayload.STREAM_CODEC,
                 // client依存防止のため、ラムダのまま
                 (payload, player) -> ClientBeltCache.handleSync(payload, player));
+        registrar.toClient(
+                CreativeInsertResultPayload.TYPE,
+                CreativeInsertResultPayload.STREAM_CODEC,
+                (payload, player) -> ClientBeltActions.onInsertedInCreative(payload.insertedCount()));
     }
 }

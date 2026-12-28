@@ -46,6 +46,8 @@ public final class Const {
             public static final String RETURN_TO_PREVIOUS = "return_to_previous";
             public static final String REQUEST_BELT_CONTENTS = "request_belt_contents";
             public static final String OPEN_BELT_MENU_IN_CREATIVE = "open_belt_menu_in_creative";
+            public static final String INSERT_IN_CREATIVE = "insert_in_creative";
+            public static final String CREATIVE_INSERT_RESULT = "creative_insert_result";
             public static final String SYNC_BELT_CONTENTS = "sync_belt_contents";
             public static final String TOGGLE_AUTO_SWITCH = "toggle_auto_switch";
             public static final String AUTO_SWITCH_SETTINGS = "auto_switch_settings";

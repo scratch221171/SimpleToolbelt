@@ -82,7 +82,7 @@ public class ToolbeltItem extends Item {
             @NonNull SlotAccess access) {
         // 完成品スロットなど、まだ手に入れていないベルトは開かせない
         if (action != ClickAction.SECONDARY || !slot.allowModification(player)) return false;
-        if (!other.isEmpty()) return insertCarried(beltStack, other, player, access);
+        if (!other.isEmpty()) return insertCarried(beltStack, other, slot, player, access);
         if (player instanceof ServerPlayer serverPlayer) {
             openMenuNextTick(serverPlayer, beltStack);
         } else {
@@ -92,20 +92,31 @@ public class ToolbeltItem extends Item {
     }
 
     /** クライアントは中身を正確に知らないので、結果を予測せずサーバーからの同期に任せる */
-    private static boolean insertCarried(ItemStack beltStack, ItemStack carried, Player player, SlotAccess access) {
-        if (!(player instanceof ServerPlayer serverPlayer)) return !ClientBeltActions.isCreativeInventoryOpen();
-        if (carried.getItem() instanceof ToolbeltItem) return true;
-
-        ToolbeltStorage storage = ToolbeltStorage.get(serverPlayer.server);
-        UUID id = storage.ensureId(serverPlayer, beltStack);
-        ItemStack remaining = carried.copy();
-        ToolbeltContents result = insert(storage.resolve(serverPlayer, id, beltStack), remaining);
-        if (remaining.getCount() == carried.getCount()) return true;
-
-        access.set(remaining);
-        save(serverPlayer, id, result);
-        playSound(serverPlayer, SoundEvents.BUNDLE_INSERT);
+    private static boolean insertCarried(
+            ItemStack beltStack, ItemStack carried, Slot slot, Player player, SlotAccess access) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            int inserted = insertIntoBelt(serverPlayer, beltStack, carried);
+            if (inserted > 0) access.set(carried.copyWithCount(carried.getCount() - inserted));
+        } else {
+            ClientBeltActions.requestInsertInCreative(slot, carried);
+        }
         return true;
+    }
+
+    /** @return 入った数 */
+    public static int insertIntoBelt(ServerPlayer player, ItemStack beltStack, ItemStack stack) {
+        if (stack.getItem() instanceof ToolbeltItem) return 0;
+
+        ToolbeltStorage storage = ToolbeltStorage.get(player.server);
+        UUID id = storage.ensureId(player, beltStack);
+        ItemStack remaining = stack.copy();
+        ToolbeltContents result = insert(storage.resolve(player, id, beltStack), remaining);
+        int inserted = stack.getCount() - remaining.getCount();
+        if (inserted > 0) {
+            save(player, id, result);
+            playSound(player, SoundEvents.BUNDLE_INSERT);
+        }
+        return inserted;
     }
 
     /** @param remaining 入った分だけ減る */
