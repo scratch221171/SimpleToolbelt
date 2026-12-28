@@ -43,6 +43,7 @@ public final class Const {
             public static final String PLACE_BELT_SLOT = "place_belt_slot";
             public static final String PICK_FROM_BELT = "pick_from_belt";
             public static final String FINISH_MINING = "finish_mining";
+            public static final String RETURN_TO_PREVIOUS = "return_to_previous";
             public static final String REQUEST_BELT_CONTENTS = "request_belt_contents";
             public static final String OPEN_BELT_MENU_IN_CREATIVE = "open_belt_menu_in_creative";
             public static final String SYNC_BELT_CONTENTS = "sync_belt_contents";
@@ -86,6 +87,8 @@ public final class Const {
                     define(PREFIX, ID.Item.TOOLBELT + "AlreadyTakenOut.stow");
             public static final String ALREADY_TAKEN_OUT_EQUIP =
                     define(PREFIX, ID.Item.TOOLBELT + "AlreadyTakenOut.equip");
+            public static final String RETURN_TO_PREVIOUS = define(PREFIX, ID.Item.TOOLBELT + "ReturnToPrevious");
+            public static final String KEY_UNASSIGNED = define(PREFIX, ID.Item.TOOLBELT + "KeyUnassigned");
             public static final String TOGGLE_AUTO_SWITCH = define(PREFIX, ID.Item.TOOLBELT + "ToggleAutoSwitch");
             public static final String INVENTORY_FULL = define(PREFIX, ID.Item.TOOLBELT + "InventoryFull");
             public static final String AUTO_SWITCH_FAILED = define(PREFIX, ID.Item.TOOLBELT + "AutoSwitchFailed");
@@ -133,6 +136,7 @@ public final class Const {
             public static final String CATEGORY = define(PREFIX, "category");
             public static final String RADIAL_MENU = define(PREFIX, "radialMenu");
             public static final String TOGGLE_AUTO_SWITCH = define(PREFIX, "toggleAutoSwitch");
+            public static final String RETURN_TO_PREVIOUS = define(PREFIX, "returnToPrevious");
         }
 
         private static String define(String prefix, String key) {

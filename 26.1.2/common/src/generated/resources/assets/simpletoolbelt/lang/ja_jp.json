@@ -35,12 +35,15 @@
   "item.simpletoolbelt.toolbeltInitializingUUID": "初期化中...",
   "item.simpletoolbelt.toolbeltInsertHint": "カーソルでアイテムを持って右クリックすると、中に入ります。",
   "item.simpletoolbelt.toolbeltInventoryFull": "インベントリがいっぱいです！",
+  "item.simpletoolbelt.toolbeltKeyUnassigned": "未割り当て",
+  "item.simpletoolbelt.toolbeltReturnToPrevious": "直前の持ち物に戻る: %s",
   "item.simpletoolbelt.toolbeltScrollAccess": "HUDへのスクロール: %s",
   "item.simpletoolbelt.toolbeltScrollAccess.needsHotkey": "ベルト画面の「ホットキー」ボタンで割り当てると、HUDに表示されます",
   "item.simpletoolbelt.toolbeltShiftKey": "[%s]を押してさらに表示",
   "item.simpletoolbelt.toolbeltToggleAutoSwitch": "自動切り替え: %s",
   "key.category.simpletoolbelt.main": "Simple Toolbelt",
   "key.simpletoolbelt.radialMenu": "ラジアルメニューを開く",
+  "key.simpletoolbelt.returnToPrevious": "直前の持ち物に戻る",
   "key.simpletoolbelt.toggleAutoSwitch": "ツールの自動切り替え",
   "modmenu.descriptionTranslation.simpletoolbelt": "シンプルなツールベルトを追加します。"
 }

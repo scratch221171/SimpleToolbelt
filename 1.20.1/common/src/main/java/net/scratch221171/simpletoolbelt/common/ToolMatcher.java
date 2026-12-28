@@ -1,6 +1,7 @@
 package net.scratch221171.simpletoolbelt.common;
 
 import java.util.Objects;
+import java.util.function.IntFunction;
 import java.util.function.IntUnaryOperator;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -46,6 +47,13 @@ public final class ToolMatcher {
     public static int findReturnSlot(ToolbeltContents contents, ItemStack stack) {
         return fewestDifferences(
                 vacantSlotsFor(contents, stack), slot -> countDifferences(contents.getInitial(slot), stack));
+    }
+
+    /** @return referenceの代わりになるもののうち、最も似ているものの番号。同数なら先のもの。なければ-1 */
+    public static int findMostSimilar(ItemStack reference, IntStream candidates, IntFunction<ItemStack> stackAt) {
+        return fewestDifferences(
+                candidates.filter(i -> canReturn(reference, stackAt.apply(i))),
+                i -> countDifferences(reference, stackAt.apply(i)));
     }
 
     /** 空き枠slotに戻るアイテムか。ほかの空き枠のほうが似ているなら、そちらのものとみなす */

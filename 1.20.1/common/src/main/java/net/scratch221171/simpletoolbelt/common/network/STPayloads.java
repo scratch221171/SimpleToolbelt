@@ -29,6 +29,8 @@ public class STPayloads {
         registrar.toServer(PickFromBeltPayload.class, PickFromBeltPayload::new, PickFromBeltPayload::handle);
         registrar.toServer(FinishMiningPayload.class, FinishMiningPayload::new, FinishMiningPayload::handle);
         registrar.toServer(
+                ReturnToPreviousPayload.class, ReturnToPreviousPayload::new, ReturnToPreviousPayload::handle);
+        registrar.toServer(
                 RequestBeltContentsPayload.class, RequestBeltContentsPayload::new, RequestBeltContentsPayload::handle);
         registrar.toServer(
                 OpenBeltMenuInCreativePayload.class,

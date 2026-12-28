@@ -14,7 +14,10 @@ public class STKeyMappings {
     public static final KeyMapping TOGGLE_AUTO_SWITCH =
             create(Const.LangKey.Key.TOGGLE_AUTO_SWITCH, GLFW.GLFW_KEY_LEFT_ALT);
 
-    public static final List<KeyMapping> ALL = List.of(OPEN_RADIAL_MENU, TOGGLE_AUTO_SWITCH);
+    public static final KeyMapping RETURN_TO_PREVIOUS =
+            create(Const.LangKey.Key.RETURN_TO_PREVIOUS, InputConstants.UNKNOWN.getValue());
+
+    public static final List<KeyMapping> ALL = List.of(OPEN_RADIAL_MENU, TOGGLE_AUTO_SWITCH, RETURN_TO_PREVIOUS);
 
     private static KeyMapping create(String name, int keyCode) {
         return STClientPlatform.INSTANCE.createInGameKeyMapping(

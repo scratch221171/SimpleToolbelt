@@ -135,23 +135,12 @@ public final class AutoSwitchReturn {
             returned = inBelt.copy();
             result = result.withTakenOut(original.beltSlot());
         } else if (!original.stack().isEmpty()) {
-            returned = removeFromInventory(inv);
+            returned = original.takeFromInventory(inv);
             if (returned.isEmpty()) return null;
         }
 
         if (!held.isEmpty()) result = result.withReturned(toolBeltSlot, held);
         inv.setItem(toolHotbarSlot, returned);
         return result;
-    }
-
-    private ItemStack removeFromInventory(Inventory inv) {
-        ItemStack removed = ItemStack.EMPTY;
-        for (MainInventoryInserter.Placement placement : original.inventoryPlacements()) {
-            if (!ToolMatcher.canReturn(original.stack(), inv.getItem(placement.slot()))) continue;
-            ItemStack part = inv.removeItem(placement.slot(), placement.count());
-            if (removed.isEmpty()) removed = part;
-            else removed.grow(part.getCount());
-        }
-        return removed;
     }
 }

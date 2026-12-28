@@ -35,6 +35,8 @@ public class STPayloads {
         registrar.toServer(PlaceBeltSlotPayload.TYPE, PlaceBeltSlotPayload.STREAM_CODEC, PlaceBeltSlotPayload::handle);
         registrar.toServer(FinishMiningPayload.TYPE, FinishMiningPayload.STREAM_CODEC, FinishMiningPayload::handle);
         registrar.toServer(
+                ReturnToPreviousPayload.TYPE, ReturnToPreviousPayload.STREAM_CODEC, ReturnToPreviousPayload::handle);
+        registrar.toServer(
                 RequestBeltContentsPayload.TYPE,
                 RequestBeltContentsPayload.STREAM_CODEC,
                 RequestBeltContentsPayload::handle);

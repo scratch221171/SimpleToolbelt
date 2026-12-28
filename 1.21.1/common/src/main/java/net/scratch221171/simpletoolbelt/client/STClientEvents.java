@@ -16,6 +16,7 @@ import net.scratch221171.simpletoolbelt.client.platform.STClientPlatform;
 import net.scratch221171.simpletoolbelt.client.tooltip.ToolbeltTooltip;
 import net.scratch221171.simpletoolbelt.common.STUtils;
 import net.scratch221171.simpletoolbelt.common.item.ToolbeltItem;
+import net.scratch221171.simpletoolbelt.common.network.ReturnToPreviousPayload;
 import net.scratch221171.simpletoolbelt.common.network.ToggleAutoSwitchPayload;
 import net.scratch221171.simpletoolbelt.common.registry.STDataComponents;
 import net.scratch221171.simpletoolbelt.config.ClientConfig;
@@ -44,6 +45,11 @@ public class STClientEvents {
                 if (ServerConfig.Item.ALLOW_AUTO_SWITCH.getAsBoolean()) {
                     STClientPlatform.INSTANCE.sendToServer(new ToggleAutoSwitchPayload());
                 }
+            }
+            if (STKeyMappings.RETURN_TO_PREVIOUS.consumeClick()) {
+                ToolbeltHudEntries.forgetLastScrolled();
+                STClientPlatform.INSTANCE.sendSelectedHotbarSlotToServer();
+                STClientPlatform.INSTANCE.sendToServer(new ReturnToPreviousPayload());
             }
         }
     }

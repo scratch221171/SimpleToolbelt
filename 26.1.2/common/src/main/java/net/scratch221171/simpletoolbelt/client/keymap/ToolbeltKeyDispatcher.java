@@ -25,6 +25,8 @@ public final class ToolbeltKeyDispatcher {
         if (mc.player != null && (mc.screen == null || mc.screen instanceof ToolbeltRadialMenuScreen)) {
             ToolbeltKeyMap.get(key).ifPresent(ref -> {
                 ToolbeltHudEntries.forgetLastScrolled();
+                // 後から届くと、持ち替えた後にホットバーを動かした扱いになる
+                STClientPlatform.INSTANCE.sendSelectedHotbarSlotToServer();
                 STClientPlatform.INSTANCE.sendToServer(new SelectBeltSlotPayload(ref.beltId(), ref.slot()));
             });
         }

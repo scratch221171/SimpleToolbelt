@@ -33,6 +33,8 @@ public class STEnglishLangProvider extends STLangProvider {
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT_DO_NOTHING, "Do Nothing");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT_STOW, "Stow It");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT_EQUIP, "Equip It");
+        add(Const.LangKey.Item.RETURN_TO_PREVIOUS, "Return to Previous Item: %s");
+        add(Const.LangKey.Item.KEY_UNASSIGNED, "Not Assigned");
         add(Const.LangKey.Item.TOGGLE_AUTO_SWITCH, "Auto Switch: %s");
         add(Const.LangKey.Item.INVENTORY_FULL, "Inventory full!");
         add(Const.LangKey.Item.AUTO_SWITCH_FAILED, "Auto switch failed: %s");
@@ -68,6 +70,7 @@ public class STEnglishLangProvider extends STLangProvider {
         // キー
         add(STKeyMappings.CATEGORY.id().toLanguageKey("key.category"), "Simple Toolbelt");
         add(Const.LangKey.Key.RADIAL_MENU, "Open Radial Menu");
+        add(Const.LangKey.Key.RETURN_TO_PREVIOUS, "Return to Previous Item");
         add(Const.LangKey.Key.TOGGLE_AUTO_SWITCH, "Automatic Tool Switching");
     }
 }

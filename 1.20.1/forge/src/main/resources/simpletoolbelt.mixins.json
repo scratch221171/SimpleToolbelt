@@ -8,6 +8,7 @@
        "AbstractContainerMenuMixin",
        "ExperienceOrbMixin",
        "ItemCombinerMenuMixin",
+       "ServerGamePacketListenerImplMixin",
        "ServerPlayerGameModeMixin"
   ],
   "client": [

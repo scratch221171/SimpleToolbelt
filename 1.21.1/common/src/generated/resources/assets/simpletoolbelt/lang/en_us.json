@@ -35,12 +35,15 @@
   "item.simpletoolbelt.toolbeltInitializingUUID": "Initializing...",
   "item.simpletoolbelt.toolbeltInsertHint": "Right-click it with an item on the cursor to put the item in.",
   "item.simpletoolbelt.toolbeltInventoryFull": "Inventory full!",
+  "item.simpletoolbelt.toolbeltKeyUnassigned": "Not Assigned",
+  "item.simpletoolbelt.toolbeltReturnToPrevious": "Return to Previous Item: %s",
   "item.simpletoolbelt.toolbeltScrollAccess": "Scroll to HUD: %s",
   "item.simpletoolbelt.toolbeltScrollAccess.needsHotkey": "Assign hotkeys in the belt's screen to show tools in the HUD",
   "item.simpletoolbelt.toolbeltShiftKey": "Hold [%s] for more",
   "item.simpletoolbelt.toolbeltToggleAutoSwitch": "Auto Switch: %s",
   "key.simpletoolbelt.category": "Simple Toolbelt",
   "key.simpletoolbelt.radialMenu": "Open Radial Menu",
+  "key.simpletoolbelt.returnToPrevious": "Return to Previous Item",
   "key.simpletoolbelt.toggleAutoSwitch": "Automatic Tool Switching",
   "modmenu.descriptionTranslation.simpletoolbelt": "Adds a simple tool belt."
 }

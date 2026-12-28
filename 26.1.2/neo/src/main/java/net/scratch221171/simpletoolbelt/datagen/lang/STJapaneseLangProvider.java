@@ -31,6 +31,8 @@ public class STJapaneseLangProvider extends STLangProvider {
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT_DO_NOTHING, "何もしない");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT_STOW, "しまう");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT_EQUIP, "手に持つ");
+        add(Const.LangKey.Item.RETURN_TO_PREVIOUS, "直前の持ち物に戻る: %s");
+        add(Const.LangKey.Item.KEY_UNASSIGNED, "未割り当て");
         add(Const.LangKey.Item.TOGGLE_AUTO_SWITCH, "自動切り替え: %s");
         add(Const.LangKey.Item.INVENTORY_FULL, "インベントリがいっぱいです！");
         add(Const.LangKey.Item.AUTO_SWITCH_FAILED, "自動持ち替え失敗：%s");
@@ -66,6 +68,7 @@ public class STJapaneseLangProvider extends STLangProvider {
         // キー
         add(STKeyMappings.CATEGORY.id().toLanguageKey("key.category"), "Simple Toolbelt");
         add(Const.LangKey.Key.RADIAL_MENU, "ラジアルメニューを開く");
+        add(Const.LangKey.Key.RETURN_TO_PREVIOUS, "直前の持ち物に戻る");
         add(Const.LangKey.Key.TOGGLE_AUTO_SWITCH, "ツールの自動切り替え");
     }
 }

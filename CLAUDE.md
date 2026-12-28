@@ -46,7 +46,7 @@ Common code reaches the loader through `STPlatform` and, on the client only, `ST
 - `STEvents`, `STClientEvents`, `HotbarScrollHandler` and `ToolbeltKeyDispatcher` are plain methods. `NeoEvents` and `NeoClientEvents` subscribe to the loader events and call them.
 - On Fabric the entry points register the callbacks. Where Fabric API has no equivalent event (key, mouse, scroll, HUD order), the mixins in `client.mixin` call the same methods.
 - In 26.1.2 Fabric the HUD is registered through `HudElementRegistry`, and Trinkets Updated has the mod ID `trinkets_updated` and the API package `eu.pb4.trinkets.api`, while its data still lives in `data/trinkets`.
-- The mixins that are not specific to a loader (the two menu mixins, `ExperienceOrbMixin`, `ServerPlayerGameModeMixin`, `KeyMappingMixin`, and `MinecraftMixin` or, in 26.1.2, `ServerGamePacketListenerImplMixin`) are duplicated in every loader project, so change them together.
+- The mixins that are not specific to a loader (the two menu mixins, `ExperienceOrbMixin`, `ServerPlayerGameModeMixin`, `ServerGamePacketListenerImplMixin`, `KeyMappingMixin`, and `MinecraftMixin` except in 26.1.2) are duplicated in every loader project, so change them together.
 - A Fabric client can join a server without this mod, so `FabricClientPlatform.sendToServer` drops payloads the server does not accept.
 
 ### Belt contents live on the server, not in the item
@@ -95,6 +95,16 @@ The radial menu and hotkeys send `SelectBeltSlotPayload` (slot `-1` = stow all) 
 
 **Placing from the radial menu:** the offhand key and the hotbar keys send `PlaceBeltSlotPayload`, which ends in `ToolbeltItem.place`. The selected hotbar slot never changes. The displaced item is stashed anywhere but the target and the selected slot, as filling an empty hand would change the held item. After a placement, releasing the menu key only closes the menu. `PlacementKeys` yields to belt hotkeys on the same key; the screen must not return `true` for those, or `ToolbeltKeyDispatcher` never sees them on NeoForge and Forge.
 
+### Returning to the previous item
+
+A key (unbound by default) undoes the last selection made from the radial menu or a hotkey, one step only. `SelectionReturn` keeps the record on the server, in memory only, separate from `AutoSwitchReturn`.
+
+- `applySelection` creates the record when the held item changed, and so does placing a tool in the selected slot. Selecting a tool already held, opening a Menu Opener and failures leave it alone.
+- Stowing, scrolling into the HUD, picking a block and moving to another hotbar slot erase it. So does moving the tool out of the hand (dropping, swapping with the offhand, menu clicks). `ServerGamePacketListenerImplMixin` detects these at `RETURN`, because `HEAD` also runs on the network thread. Auto switch and its return must not erase it.
+- After the server changes the selected slot, the client sends the same number back. Comparing it with the slot the tool is in keeps this from being taken for a hotbar move.
+- With a fixed hotbar slot, the previous item is what the player held before, not what was in the fixed slot. The `StashedHand` is recorded only if the selected slot did not change.
+- The stashed location is checked first, so that similar tools are not mixed up. Nothing is moved unless the whole return succeeds.
+
 ### Moving while the radial menu is open
 
 Opening a screen releases every key, and on NeoForge and Forge movement keys report `false` while any screen is open. `KeyMappingMixin` therefore makes `isDown` return the physical state of the movement keys while `ToolbeltRadialMenuScreen` is open. The decision is made in `RadialMenuMovement`, which checks the screen first, as `isDown` is called often.
@@ -119,7 +129,7 @@ The HUD lists the slots that have hotkeys, in belt order. While `scroll_access` 
 Read the fixed slot through `ClientConfig.Behaviour.fixedHotbarSlot()`, not `FORCED_HOTBAR_SLOT`: the setting defaults to 0 (tools go to the selected slot), which becomes 9 while scroll access is in effect.
 
 - While scroll access is on and none of the carried belts has a hotkey, the HUD shows a hint in place of the slots (`needsHotkeyForScrollAccess`). It checks the assignments, not the synced contents, so that it does not flash on login.
-- Whether a held tool came from a belt is never recorded, except by `AutoSwitchReturn` while mining, which must not be used for anything else. `ToolbeltHudEntries` derives the position from the selected hotbar slot and item matching, and uses the last scrolled slot only while awaiting the server or to break ties.
+- Whether a held tool came from a belt is never recorded, except by `AutoSwitchReturn` while mining and by `SelectionReturn`, which must not be used for anything else. `ToolbeltHudEntries` derives the position from the selected hotbar slot and item matching, and uses the last scrolled slot only while awaiting the server or to break ties.
 - The client selects the hotbar slot itself and sends that before `ScrollToBeltSlotPayload`. `ToolbeltItem.equipByScroll` must not send a selected slot back, or it would undo scrolling done in the meantime.
 - When the selection leaves the fixed slot by any means, `HotbarScrollHandler.onClientTick` sends `StowForcedHotbarSlotPayload` and the server returns the tool in that slot to its reserved belt slot. This applies only while scroll access is enabled.
 - `ToolbeltHudLayer` marks the fixed slot with the belt icon. While a HUD slot is selected, the `GuiMixin` of each loader hides the vanilla hotbar selection (`replacesHotbarSelection`), so that only one selection frame is visible.
