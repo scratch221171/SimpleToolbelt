@@ -27,7 +27,7 @@ public class VersionedClientConfig {
                 private static final ConfigEntryBuilder BUILDER = new ConfigEntryBuilder();
 
                 public static final ConfigEntry.ListEntry<String> HELD_ITEM_WHITELIST = BUILDER.comment(
-                                "Auto switch only when the held item matches. Item id or #tag. Empty = always")
+                                "Open the radial menu only when the held item matches. Item id or #tag. Empty = always")
                         .defineListAllowEmpty(
                                 ConfigID.Client.HELD_ITEM_WHITELIST,
                                 List.of(),
