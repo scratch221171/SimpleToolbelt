@@ -152,21 +152,26 @@ subprojects {
     }
 
     repositories {
+        // These artifacts are hosted on the NeoForged Maven, which is added by its plugins and searched last.
+        // Skip the other repositories so that their rate limits and outages cannot fail the build.
+        fun MavenArtifactRepository.excludeNeoForged() = content {
+            excludeGroupAndSubgroups("net.neoforged")
+        }
+
         maven {
             name = "Minecraft Libraries"
             url = uri("https://libraries.minecraft.net")
+            excludeNeoForged()
         }
 
         maven {
             name = "MinecraftForge"
             url = uri("https://maven.minecraftforge.net/")
+            excludeNeoForged()
         }
 
         mavenCentral {
-            content {
-                // Hosted on the NeoForged Maven; avoid needless lookups that can hit rate limits (HTTP 429).
-                excludeGroup("net.neoforged")
-            }
+            excludeNeoForged()
         }
 
 //        flatDir {
@@ -212,6 +217,7 @@ subprojects {
         maven {
             name = "ParchmentMC"
             url = uri("https://maven.parchmentmc.org")
+            excludeNeoForged()
         }
 
 //        maven {
@@ -223,6 +229,7 @@ subprojects {
         maven {
             name = "Illusive Soulworks maven"
             url = uri("https://maven.theillusivec4.top/")
+            excludeNeoForged()
         }
 
         // trinkets
