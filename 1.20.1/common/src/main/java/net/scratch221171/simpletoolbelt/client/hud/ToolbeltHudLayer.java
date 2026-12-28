@@ -93,6 +93,7 @@ public final class ToolbeltHudLayer {
     private static boolean isVisible(Minecraft mc) {
         return ClientConfig.Appearance.Hud.ENABLED.getAsBoolean()
                 && !mc.options.hideGui
+                && !mc.player.isSpectator()
                 && !(mc.screen instanceof RadialBeltScreen);
     }
 

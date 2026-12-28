@@ -29,6 +29,7 @@ public record SelectBeltSlotPayload(UUID uuid, int slot) implements CustomPacket
                     SelectBeltSlotPayload::new);
 
     public static void handle(SelectBeltSlotPayload payload, ServerPlayer player) {
+        if (player.isSpectator()) return;
         ToolbeltItem.applySelection(
                 player, payload.uuid(), payload.slot(), Component.translatable(Const.LangKey.Item.INVENTORY_FULL));
     }
