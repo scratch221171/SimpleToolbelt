@@ -1,7 +1,10 @@
 package net.scratch221171.simpletoolbelt.common.item;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 final class MainInventoryInserter {
     private final Inventory inventory;
@@ -12,14 +15,18 @@ final class MainInventoryInserter {
         this.excludedSlot = excludedSlot;
     }
 
-    boolean insertAllOrNothing(ItemStack stack) {
-        if (freeSpaceFor(stack) < stack.getCount()) return false;
+    record Placement(int slot, int count) {}
 
+    /** @return 入れた場所。全部は入らないなら、何も入れずにnull */
+    @Nullable List<Placement> insertAllOrNothing(ItemStack stack) {
+        if (freeSpaceFor(stack) < stack.getCount()) return null;
+
+        List<Placement> placements = new ArrayList<>();
         ItemStack remaining = stack.copy();
-        if (remaining.isStackable()) fillSlots(remaining, false);
-        fillSlots(remaining, true);
+        if (remaining.isStackable()) fillSlots(remaining, false, placements);
+        fillSlots(remaining, true, placements);
         inventory.setChanged();
-        return true;
+        return placements;
     }
 
     private int freeSpaceFor(ItemStack stack) {
@@ -30,7 +37,7 @@ final class MainInventoryInserter {
         return space;
     }
 
-    private void fillSlots(ItemStack remaining, boolean emptySlots) {
+    private void fillSlots(ItemStack remaining, boolean emptySlots, List<Placement> placements) {
         for (int slot = 0; slot < Inventory.INVENTORY_SIZE && !remaining.isEmpty(); slot++) {
             ItemStack existing = inventory.getItem(slot);
             int moved = Math.min(freeSpaceAt(slot, remaining), remaining.getCount());
@@ -38,6 +45,7 @@ final class MainInventoryInserter {
 
             inventory.setItem(slot, remaining.copyWithCount(existing.getCount() + moved));
             remaining.shrink(moved);
+            placements.add(new Placement(slot, moved));
         }
     }
 

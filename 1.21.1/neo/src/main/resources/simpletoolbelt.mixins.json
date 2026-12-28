@@ -6,7 +6,8 @@
   "mixins": [
        "AbstractContainerMenuMixin",
        "ExperienceOrbMixin",
-       "ItemCombinerMenuMixin"
+       "ItemCombinerMenuMixin",
+       "ServerPlayerGameModeMixin"
   ],
   "client": [
        "GuiMixin",

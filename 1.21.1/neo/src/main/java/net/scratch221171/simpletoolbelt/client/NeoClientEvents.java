@@ -17,6 +17,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.scratch221171.simpletoolbelt.Const;
 import net.scratch221171.simpletoolbelt.client.hud.HotbarScrollHandler;
 import net.scratch221171.simpletoolbelt.client.keymap.ToolbeltKeyDispatcher;
@@ -33,6 +34,11 @@ public class NeoClientEvents {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         STClientEvents.onClientTick();
+    }
+
+    @SubscribeEvent
+    public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
+        if (event.getLevel().isClientSide()) MiningTracker.onStartMining();
     }
 
     @SubscribeEvent

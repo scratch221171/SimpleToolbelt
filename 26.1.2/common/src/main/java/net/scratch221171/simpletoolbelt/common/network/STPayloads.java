@@ -32,6 +32,7 @@ public class STPayloads {
                 StowForcedHotbarSlotPayload.TYPE,
                 StowForcedHotbarSlotPayload.STREAM_CODEC,
                 StowForcedHotbarSlotPayload::handle);
+        registrar.toServer(FinishMiningPayload.TYPE, FinishMiningPayload.STREAM_CODEC, FinishMiningPayload::handle);
         registrar.toServer(
                 RequestBeltContentsPayload.TYPE,
                 RequestBeltContentsPayload.STREAM_CODEC,

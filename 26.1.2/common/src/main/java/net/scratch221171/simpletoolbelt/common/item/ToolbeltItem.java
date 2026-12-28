@@ -1,5 +1,6 @@
 package net.scratch221171.simpletoolbelt.common.item;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -108,8 +109,7 @@ public class ToolbeltItem extends Item {
         if (remaining.getCount() == carried.getCount()) return true;
 
         access.set(remaining);
-        ToolbeltStorage.update(serverPlayer, id, result);
-        ToolbeltMenu.refreshIfOpen(serverPlayer, id, result);
+        save(serverPlayer, id, result);
         playSound(serverPlayer, SoundEvents.BUNDLE_INSERT);
         return true;
     }
@@ -218,6 +218,7 @@ public class ToolbeltItem extends Item {
     }
 
     public static void applySelection(ServerPlayer player, UUID beltId, int requestedSlot, Component failed) {
+        AutoSwitchReturn.forget(player);
         STUtils.findBelt(player, beltId).ifPresent(belt -> {
             ToolbeltContents stored = ToolbeltStorage.get(player).resolve(player, beltId, belt);
 
@@ -231,9 +232,23 @@ public class ToolbeltItem extends Item {
                 stored = result;
             }
 
-            ToolbeltStorage.update(player, beltId, stored);
-            ToolbeltMenu.refreshIfOpen(player, beltId, stored);
+            save(player, beltId, stored);
         });
+    }
+
+    public static void autoSwitch(
+            ServerPlayer player, UUID beltId, ToolbeltContents stored, int slot, Component failed) {
+        int previousSelected = player.getInventory().getSelectedSlot();
+        StashedHand stashed = takeOut(player, stored, slot, failed, false);
+        if (stashed == null) return;
+
+        AutoSwitchReturn.remember(player, previousSelected, stashed, beltId, slot);
+        save(player, beltId, stashed.contents());
+    }
+
+    static void save(ServerPlayer player, UUID beltId, ToolbeltContents contents) {
+        ToolbeltStorage.update(player, beltId, contents);
+        ToolbeltMenu.refreshIfOpen(player, beltId, contents);
     }
 
     public static void pickFromBelt(ServerPlayer player, ItemStack stack) {
@@ -255,6 +270,7 @@ public class ToolbeltItem extends Item {
     }
 
     public static void equipByScroll(ServerPlayer player, UUID beltId, int slot) {
+        AutoSwitchReturn.forget(player);
         STUtils.findBelt(player, beltId).ifPresent(belt -> {
             ToolbeltContents stored = ToolbeltStorage.get(player).resolve(player, beltId, belt);
             if (slot < 0 || slot >= stored.totalSize()) return;
@@ -265,16 +281,14 @@ public class ToolbeltItem extends Item {
             ToolbeltContents result;
             if (!current.isEmpty()) {
                 if (current.getItem() instanceof MenuOpenerItem) return;
-                result = takeOut(player, stored, slot, current, failed, true);
+                StashedHand stashed = takeOut(player, stored, slot, failed, true);
+                result = stashed == null ? null : stashed.contents();
             } else if (!initial.isEmpty()) {
                 result = findAndEquip(player, stored, slot, failed, true);
             } else {
                 return;
             }
-            if (result == null) return;
-
-            ToolbeltStorage.update(player, beltId, result);
-            ToolbeltMenu.refreshIfOpen(player, beltId, result);
+            if (result != null) save(player, beltId, result);
         });
     }
 
@@ -289,9 +303,7 @@ public class ToolbeltItem extends Item {
             if (slot < 0) return;
 
             player.getInventory().setItem(hotbarIndex, ItemStack.EMPTY);
-            ToolbeltContents result = stored.withReturned(slot, tool);
-            ToolbeltStorage.update(player, beltId, result);
-            ToolbeltMenu.refreshIfOpen(player, beltId, result);
+            save(player, beltId, stored.withReturned(slot, tool));
         });
     }
 
@@ -315,8 +327,13 @@ public class ToolbeltItem extends Item {
     @Nullable private static ToolbeltContents selectSlot(
             ServerPlayer player, ToolbeltContents stored, int slot, Component failed) {
         ItemStack current = stored.getCurrent(slot);
+        if (current.getItem() instanceof MenuOpenerItem) {
+            MenuOpenerItem.use(player.level(), player, current);
+            return stored;
+        }
         if (!current.isEmpty()) {
-            return takeOut(player, stored, slot, current, failed, false);
+            StashedHand stashed = takeOut(player, stored, slot, failed, false);
+            return stashed == null ? null : stashed.contents();
         }
 
         ItemStack initial = stored.getInitial(slot);
@@ -334,23 +351,13 @@ public class ToolbeltItem extends Item {
     }
 
     /** 取り出し */
-    @Nullable private static ToolbeltContents takeOut(
-            ServerPlayer player,
-            ToolbeltContents stored,
-            int slot,
-            ItemStack current,
-            Component failed,
-            boolean byScroll) {
-        if (current.getItem() instanceof MenuOpenerItem) {
-            MenuOpenerItem.use(player.level(), player, current);
-            return stored;
-        }
-
+    @Nullable private static StashedHand takeOut(
+            ServerPlayer player, ToolbeltContents stored, int slot, Component failed, boolean byScroll) {
         int originalSelected = player.getInventory().getSelectedSlot();
         if (!byScroll) applyForcedHotbarSlot(player);
 
-        ToolbeltContents next = stashMainHand(player, stored, slot);
-        if (next == null) {
+        StashedHand stashed = stashMainHand(player, stored, slot);
+        if (stashed == null) {
             if (!byScroll) {
                 player.getInventory().setSelectedSlot(originalSelected);
                 player.connection.send(new ClientboundSetHeldSlotPacket(originalSelected));
@@ -359,9 +366,9 @@ public class ToolbeltItem extends Item {
             return null;
         }
 
-        player.setItemInHand(InteractionHand.MAIN_HAND, current.copy());
+        player.setItemInHand(InteractionHand.MAIN_HAND, stored.getCurrent(slot).copy());
         if (!byScroll) playSound(player, SoundEvents.BUNDLE_REMOVE_ONE);
-        return next.withTakenOut(slot);
+        return stashed.withContents(stashed.contents().withTakenOut(slot));
     }
 
     @Nullable private static ToolbeltContents findAndEquip(
@@ -381,9 +388,9 @@ public class ToolbeltItem extends Item {
         ItemStack foundStack = inv.getItem(found);
         inv.setItem(found, ItemStack.EMPTY);
 
-        ToolbeltContents next = stashMainHand(player, stored, slot);
+        StashedHand stashed = stashMainHand(player, stored, slot);
         // 理論上は起きないが念のため
-        if (next == null) {
+        if (stashed == null) {
             inv.setItem(found, foundStack);
             player.sendOverlayMessage(failed);
             return null;
@@ -391,7 +398,7 @@ public class ToolbeltItem extends Item {
 
         player.setItemInHand(InteractionHand.MAIN_HAND, foundStack);
         if (!byScroll) playSound(player, SoundEvents.BUNDLE_REMOVE_ONE);
-        return next;
+        return stashed.contents();
     }
 
     /**
@@ -401,15 +408,17 @@ public class ToolbeltItem extends Item {
      *
      * @param equippingSlot これから手に持つアイテムの枠。戻し先にはしない
      */
-    @Nullable private static ToolbeltContents stashMainHand(ServerPlayer player, ToolbeltContents stored, int equippingSlot) {
-        ItemStack hand = player.getMainHandItem();
-        if (hand.isEmpty()) return stored;
+    @Nullable private static StashedHand stashMainHand(ServerPlayer player, ToolbeltContents stored, int equippingSlot) {
+        ItemStack hand = player.getMainHandItem().copy();
+        if (hand.isEmpty()) return StashedHand.empty(stored);
 
         int reserved = ToolMatcher.findReturnSlot(stored.withInitial(equippingSlot, ItemStack.EMPTY), hand);
-        if (reserved >= 0) return stored.withReturned(reserved, hand);
+        if (reserved >= 0) return new StashedHand(hand, stored.withReturned(reserved, hand), reserved, List.of());
 
         Inventory inv = player.getInventory();
-        return new MainInventoryInserter(inv, inv.getSelectedSlot()).insertAllOrNothing(hand) ? stored : null;
+        List<MainInventoryInserter.Placement> placements =
+                new MainInventoryInserter(inv, inv.getSelectedSlot()).insertAllOrNothing(hand);
+        return placements == null ? null : new StashedHand(hand, stored, StashedHand.NOT_IN_BELT, placements);
     }
 
     private static ToolbeltContents findAndStow(Player player, ToolbeltContents stored, int slot) {
@@ -426,7 +435,7 @@ public class ToolbeltItem extends Item {
         SyncedClientSettings.ForcedHotbarSlotSettings.get(player).apply(player);
     }
 
-    private static void playSound(ServerPlayer player, SoundEvent sound) {
+    static void playSound(ServerPlayer player, SoundEvent sound) {
         player.connection.send(new ClientboundSoundPacket(
                 BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound),
                 SoundSource.PLAYERS,

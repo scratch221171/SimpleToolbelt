@@ -25,6 +25,7 @@ public class STClientEvents {
 
     public static void onClientTick() {
         HotbarScrollHandler.onClientTick();
+        MiningTracker.onClientTick();
         Minecraft mc = Minecraft.getInstance();
 
         if (mc.screen == null && mc.player != null) {

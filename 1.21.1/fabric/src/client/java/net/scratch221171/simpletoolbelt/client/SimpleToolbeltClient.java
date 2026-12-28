@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -16,6 +17,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -53,6 +55,10 @@ public class SimpleToolbeltClient implements ClientModInitializer {
 
         STKeyMappings.ALL.forEach(KeyBindingHelper::registerKeyBinding);
         registerPayloadReceivers();
+        AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
+            if (level.isClientSide()) MiningTracker.onStartMining();
+            return InteractionResult.PASS;
+        });
         ClientTickEvents.END_CLIENT_TICK.register(client -> STClientEvents.onClientTick());
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> STClientEvents.onLogin());
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(STClientEvents::onLogout));

@@ -46,7 +46,7 @@ Common code reaches the loader through `STPlatform` and, on the client only, `ST
 - `STEvents`, `STClientEvents`, `HotbarScrollHandler` and `ToolbeltKeyDispatcher` are plain methods. `NeoEvents` and `NeoClientEvents` subscribe to the loader events and call them.
 - On Fabric the entry points register the callbacks. Where Fabric API has no equivalent event (key, mouse, scroll, HUD order), the mixins in `client.mixin` call the same methods.
 - In 26.1.2 Fabric the HUD is registered through `HudElementRegistry`, and Trinkets Updated has the mod ID `trinkets_updated` and the API package `eu.pb4.trinkets.api`, while its data still lives in `data/trinkets`.
-- The mixins that are not specific to a loader (the two menu mixins, `ExperienceOrbMixin`, and `MinecraftMixin` or, in 26.1.2, `ServerGamePacketListenerImplMixin`) are duplicated in every loader project, so change them together.
+- The mixins that are not specific to a loader (the two menu mixins, `ExperienceOrbMixin`, `ServerPlayerGameModeMixin`, and `MinecraftMixin` or, in 26.1.2, `ServerGamePacketListenerImplMixin`) are duplicated in every loader project, so change them together.
 - A Fabric client can join a server without this mod, so `FabricClientPlatform.sendToServer` drops payloads the server does not accept.
 
 ### Belt contents live on the server, not in the item
@@ -83,13 +83,23 @@ In the other direction, `belongsTo` excludes an item that fits another empty slo
 
 ### Selecting a tool
 
-The radial menu and hotkeys send `SelectBeltSlotPayload` (slot `-1` = stow all); auto-switch (`STEvents.onStartDestroyBlock`, needs the Handy enchantment) starts on the server. All end in `ToolbeltItem.applySelection`, which stashes the main-hand item into its reserved slot or the inventory, equips the new tool, then updates storage and any open menu. Failure paths must leave every item where it was; item loss has been a real bug here.
+The radial menu and hotkeys send `SelectBeltSlotPayload` (slot `-1` = stow all) and end in `ToolbeltItem.applySelection`; auto-switch (`STEvents.onStartDestroyBlock`, needs the Handy enchantment) starts on the server and ends in `ToolbeltItem.autoSwitch`. Both stash the main-hand item into its reserved slot or the inventory, equip the new tool, then update storage and any open menu. Failure paths must leave every item where it was; item loss has been a real bug here.
 
 `ToolbeltMenu` works on a copy of the contents: `writeBack` saves menu edits to storage, and `applyExternalUpdate` pulls storage changes in with `suppressWriteBack` set to avoid a loop. Keep both directions in mind when changing either side. Several players can view the same belt, so the comparison must include stack counts (`ItemStack.matches`); test with stackable items, not only tools.
 
 **Pick block:** when the picked block is only in a belt, it is taken out through `applySelection`. In 1.20.1 and 1.21.1 the search runs on the client (`MinecraftMixin`), which sends the item in `PickFromBeltPayload`, not the slot number, as its cached contents may be outdated. In 26.1.2 the search runs on the server: the stack is moved from the belt to the hand first, and vanilla then finds and selects it.
 
 **Right-clicking a belt with an item on the cursor** inserts it (`ToolbeltItem.overrideOtherStackedOnMe`). The client does not predict the result. The creative inventory screen keeps the vanilla behaviour, because only the client knows the cursor item there.
+
+### Returning after an auto switch
+
+With `return_after_auto_switch` (client config, off by default), releasing the attack key puts the auto-switched tool back and restores the previous item.
+
+- `MiningTracker` detects the end of mining on the client: a block was hit, and the attack key is up at the end of the tick. It then sends `FinishMiningPayload`. The setting is not synced; the client just does not send the payload when it is off.
+- `AutoSwitchReturn` keeps the record on the server, in memory only: where the previous item was stashed (`StashedHand`), and which slot the tool came from. A second switch during the same mining keeps the first record's item. Selecting a tool in any other way discards the record.
+- The map uses weak keys and compares by identity, so the record does not survive death or reconnecting.
+- All conditions are checked before anything is moved. If one fails, the hand is left as it is.
+- When the server lags, it may still be breaking a block that the client has finished. Returning the tool then would lose the drops, so `ServerPlayerGameModeMixin` delays the return until the block is broken.
 
 ### Scrolling into the HUD
 
@@ -98,7 +108,7 @@ The HUD lists the slots that have hotkeys, in belt order. While `scroll_access` 
 Read the fixed slot through `ClientConfig.Behaviour.fixedHotbarSlot()`, not `FORCED_HOTBAR_SLOT`: the setting defaults to 0 (tools go to the selected slot), which becomes 9 while scroll access is in effect.
 
 - While scroll access is on and none of the carried belts has a hotkey, the HUD shows a hint in place of the slots (`needsHotkeyForScrollAccess`). It checks the assignments, not the synced contents, so that it does not flash on login.
-- Whether a held tool came from a belt is never recorded. `ToolbeltHudEntries` derives the position from the selected hotbar slot and item matching, and uses the last scrolled slot only while awaiting the server or to break ties.
+- Whether a held tool came from a belt is never recorded, except by `AutoSwitchReturn` while mining, which must not be used for anything else. `ToolbeltHudEntries` derives the position from the selected hotbar slot and item matching, and uses the last scrolled slot only while awaiting the server or to break ties.
 - The client selects the hotbar slot itself and sends that before `ScrollToBeltSlotPayload`. `ToolbeltItem.equipByScroll` must not send a selected slot back, or it would undo scrolling done in the meantime.
 - When the selection leaves the fixed slot by any means, `HotbarScrollHandler.onClientTick` sends `StowForcedHotbarSlotPayload` and the server returns the tool in that slot to its reserved belt slot. This applies only while scroll access is enabled.
 - `ToolbeltHudLayer` marks the fixed slot with the belt icon. While a HUD slot is selected, the `GuiMixin` of each loader hides the vanilla hotbar selection (`replacesHotbarSelection`), so that only one selection frame is visible.

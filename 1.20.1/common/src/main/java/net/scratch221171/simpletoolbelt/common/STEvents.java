@@ -11,6 +11,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.scratch221171.simpletoolbelt.Const;
+import net.scratch221171.simpletoolbelt.common.item.AutoSwitchReturn;
 import net.scratch221171.simpletoolbelt.common.item.STItemData;
 import net.scratch221171.simpletoolbelt.common.item.ToolbeltItem;
 import net.scratch221171.simpletoolbelt.common.registry.STEnchantments;
@@ -27,6 +28,7 @@ public class STEvents {
     }
 
     public static void onStartDestroyBlock(ServerPlayer player, Level level, BlockPos pos) {
+        AutoSwitchReturn.onStartMining(player);
         if (ServerConfig.Item.ALLOW_AUTO_SWITCH.getAsBoolean()
                 && STPlatform.INSTANCE.isAutoSwitchEnabled(player)
                 && SyncedClientSettings.AutoSwitchSettings.get(player).allows(player.getMainHandItem())
@@ -46,9 +48,10 @@ public class STEvents {
                         ToolbeltContents stored = storage.resolve(player, beltId, belt);
                         for (int i = 0; i < stored.totalSize(); i++) {
                             if (isSuitableTool(player, stored.getCurrent(i), state, level, pos, bare)) {
-                                ToolbeltItem.applySelection(
+                                ToolbeltItem.autoSwitch(
                                         player,
                                         beltId,
+                                        stored,
                                         i,
                                         Component.translatable(
                                                 Const.LangKey.Item.AUTO_SWITCH_FAILED,
