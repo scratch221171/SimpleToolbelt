@@ -92,10 +92,6 @@ public class ClientConfig {
         public static final ConfigEntries AUTO_SWITCH_CONDITION =
                 BUILDER.category(ConfigID.Client.AUTO_SWITCH_CONDITION, AutoSwitchCondition.ENTRIES);
 
-        public static final ConfigEntry.BooleanEntry RETURN_AFTER_AUTO_SWITCH = BUILDER.comment(
-                        "After an auto switch, puts the tool back in the belt and returns to the previous item as soon as the attack key is released.")
-                .define(ConfigID.Client.RETURN_AFTER_AUTO_SWITCH, false);
-
         public static final class RadialMenu {
             private static final ConfigEntryBuilder BUILDER = new ConfigEntryBuilder();
 
@@ -169,6 +165,10 @@ public class ClientConfig {
 
         public static final class AutoSwitchCondition {
             private static final ConfigEntryBuilder BUILDER = new ConfigEntryBuilder();
+
+            public static final ConfigEntry.BooleanEntry RETURN_AFTER_AUTO_SWITCH = BUILDER.comment(
+                            "After an auto switch, puts the tool back in the belt and returns to the previous item as soon as the attack key is released.")
+                    .define(ConfigID.Client.RETURN_AFTER_AUTO_SWITCH, false);
 
             public static final ConfigEntry.BooleanEntry ALLOW_EMPTY_HAND =
                     BUILDER.define(ConfigID.Client.ALLOW_EMPTY_HAND, false);

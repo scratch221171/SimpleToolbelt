@@ -25,8 +25,10 @@ public final class RadialMenuMovement {
     /** バニラは、マウスボタンやmacOSではキーの状態を復元せず、押したままの切り替え式のキーは反転させてしまう */
     public static void keepWhile(Runnable closeScreen) {
         Minecraft mc = Minecraft.getInstance();
-        List<KeyMapping> held =
-                movementKeys(mc.options).stream().filter(KeyMapping::isDown).toList();
+        List<KeyMapping> held = movementKeys(mc.options).stream()
+                // InvMoveは、離したスニークキーを画面の間だけ押した扱いにする
+                .filter(mapping -> isToggled(mc.options, mapping) ? mapping.isDown() : isPhysicallyDown(mc, mapping))
+                .toList();
         closeScreen.run();
         if (mc.screen != null) return;
 

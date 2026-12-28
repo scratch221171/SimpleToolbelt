@@ -110,7 +110,7 @@ A key (unbound by default) undoes the last selection made from the radial menu o
 Opening a screen releases every key, and on NeoForge and Forge movement keys report `false` while any screen is open. `KeyMappingMixin` therefore makes `isDown` return the physical state of the movement keys while `ToolbeltRadialMenuScreen` is open. The decision is made in `RadialMenuMovement`, which checks the screen first, as `isDown` is called often.
 
 - NeoForge and Forge override `isDown` in `ToggleKeyMapping`, so they need `ToggleKeyMappingMixin` too. In 26.1.2 a mixin of the same name exists on both loaders, to read whether a toggle was on before the screen opened.
-- `RadialMenuMovement.keepWhile` carries the state over when the menu closes. Vanilla does not restore mouse buttons (or any key on macOS), and flips toggle keys that are held down.
+- `RadialMenuMovement.keepWhile` carries the state over when the menu closes. Vanilla does not restore mouse buttons (or any key on macOS), and flips toggle keys that are held down. For keys that are not toggles it reads the physical state, not `isDown`: InvMove keeps the sneak key down while a screen is open, which would leave the player sneaking afterwards.
 
 ### Returning after an auto switch
 

@@ -18,8 +18,8 @@ public final class MiningTracker {
         // キーの変化ではなく状態を見る。1 tickに満たない短いクリックも、ここで終わったとわかる
         if (!mining || Minecraft.getInstance().options.keyAttack.isDown()) return;
         mining = false;
-        if (Minecraft.getInstance().player == null || !ClientConfig.Behaviour.RETURN_AFTER_AUTO_SWITCH.getAsBoolean())
-            return;
+        if (Minecraft.getInstance().player == null
+                || !ClientConfig.Behaviour.AutoSwitchCondition.RETURN_AFTER_AUTO_SWITCH.getAsBoolean()) return;
 
         STClientPlatform.INSTANCE.sendSelectedHotbarSlotToServer();
         STClientPlatform.INSTANCE.sendToServer(new FinishMiningPayload());
