@@ -32,7 +32,7 @@ public class ToolbeltScreen extends AbstractContainerScreen<ToolbeltMenu> {
             STUtils.id("textures/gui/toolbelt/button/button_highlighted.png");
     private static final Identifier BUTTON_SELECTED = STUtils.id("textures/gui/toolbelt/button/button_selected.png");
     static final Identifier STOW = STUtils.id("textures/gui/toolbelt/button/stow.png");
-    private final Identifier KEY = STUtils.id("textures/gui/toolbelt/button/key.png");
+    public static final Identifier KEY = STUtils.id("textures/gui/toolbelt/button/key.png");
 
     private final Identifier texture;
 

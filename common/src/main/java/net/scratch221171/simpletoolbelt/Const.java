@@ -73,7 +73,8 @@ public final class Const {
             public static final String ENERGY = define(PREFIX, ID.Item.TOOLBELT + "Energy");
             public static final String FORCED_HOTBAR_SLOT = define(PREFIX, ID.Item.TOOLBELT + "ForcedHotbarSlot");
             public static final String SCROLL_ACCESS = define(PREFIX, ID.Item.TOOLBELT + "ScrollAccess");
-            public static final String SCROLL_ACCESS_HINT = define(PREFIX, ID.Item.TOOLBELT + "ScrollAccess.hint");
+            public static final String SCROLL_ACCESS_NEEDS_HOTKEY =
+                    define(PREFIX, ID.Item.TOOLBELT + "ScrollAccess.needsHotkey");
             public static final String ALREADY_TAKEN_OUT = define(PREFIX, ID.Item.TOOLBELT + "AlreadyTakenOut");
             public static final String ALREADY_TAKEN_OUT_DO_NOTHING =
                     define(PREFIX, ID.Item.TOOLBELT + "AlreadyTakenOut.doNothing");
@@ -103,6 +104,7 @@ public final class Const {
             public static final String RADIAL_MENU_TOOLTIP_STOW_ALL = define(PREFIX, "radialMenu.tooltip.stowAll");
             public static final String RADIAL_MENU_TOOLTIP_STOW = define(PREFIX, "radialMenu.tooltip.stow");
             public static final String RADIAL_MENU_PAGE_INDEX = define(PREFIX, "radialMenu.pageIndex");
+            public static final String HUD_NO_HOTKEYS = define(PREFIX, "hud.noHotkeys");
             public static final String KEYMAP_OPEN = define(PREFIX, "keymap.open");
             public static final String KEYMAP_TITLE = define(PREFIX, "keymap.title");
             public static final String KEYMAP_ASSIGN = define(PREFIX, "keymap.assign");

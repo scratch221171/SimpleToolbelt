@@ -24,7 +24,7 @@ public class STJapaneseLangProvider extends STLangProvider {
         add(Const.LangKey.Item.ENERGY, "エネルギー: %s / %s FE");
         add(Const.LangKey.Item.FORCED_HOTBAR_SLOT, "固定スロット: %s");
         add(Const.LangKey.Item.SCROLL_ACCESS, "HUDへのスクロール: %s");
-        add(Const.LangKey.Item.SCROLL_ACCESS_HINT, "設定でオンにすると、HUDの道具をホイールで選べます");
+        add(Const.LangKey.Item.SCROLL_ACCESS_NEEDS_HOTKEY, "ベルト画面の「ホットキー」ボタンで割り当てると、HUDに表示されます");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT, "取り出し済みの道具を選んだ時: %s");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT_DO_NOTHING, "何もしない");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT_STOW, "しまう");
@@ -46,6 +46,7 @@ public class STJapaneseLangProvider extends STLangProvider {
         add(Const.LangKey.Screen.RADIAL_MENU_TOOLTIP_STOW, "これをしまう");
         add(Const.LangKey.Screen.RADIAL_MENU_TOOLTIP_STOW_ALL, "全てしまう");
         add(Const.LangKey.Screen.RADIAL_MENU_PAGE_INDEX, "ページ %s / %s");
+        add(Const.LangKey.Screen.HUD_NO_HOTKEYS, "ホットキー未設定");
         add(Const.LangKey.Screen.KEYMAP_OPEN, "ホットキー");
         add(Const.LangKey.Screen.KEYMAP_TITLE, "ホットキーの割り当て");
         add(Const.LangKey.Screen.KEYMAP_ASSIGN, "左クリック: 割り当て");

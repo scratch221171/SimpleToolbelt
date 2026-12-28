@@ -31,7 +31,7 @@ public class ToolbeltScreen extends AbstractContainerScreen<ToolbeltMenu> {
     private static final ResourceLocation BUTTON_SELECTED =
             STUtils.id("textures/gui/toolbelt/button/button_selected.png");
     static final ResourceLocation STOW = STUtils.id("textures/gui/toolbelt/button/stow.png");
-    private final ResourceLocation KEY = STUtils.id("textures/gui/toolbelt/button/key.png");
+    public static final ResourceLocation KEY = STUtils.id("textures/gui/toolbelt/button/key.png");
 
     private final ResourceLocation texture;
 

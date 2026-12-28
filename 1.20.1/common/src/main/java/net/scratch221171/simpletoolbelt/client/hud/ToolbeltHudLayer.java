@@ -3,11 +3,14 @@ package net.scratch221171.simpletoolbelt.client.hud;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.scratch221171.simpletoolbelt.Const;
 import net.scratch221171.simpletoolbelt.client.gui.GhostItemRenderer;
 import net.scratch221171.simpletoolbelt.client.gui.RadialBeltScreen;
+import net.scratch221171.simpletoolbelt.client.gui.ToolbeltScreen;
 import net.scratch221171.simpletoolbelt.common.STUtils;
 import net.scratch221171.simpletoolbelt.common.item.MenuOpenerItem;
 import net.scratch221171.simpletoolbelt.config.ClientConfig;
@@ -19,6 +22,7 @@ public final class ToolbeltHudLayer {
     private static final int HOTBAR_SLOT = 20;
     private static final int ABOVE_ITEM_DECORATIONS_Z = 300;
     private static final float RESERVED_ICON_ALPHA = 0.55f;
+    private static final float NO_HOTKEYS_FRAME_ALPHA = 0.7f;
     private static final int BADGE = 8;
     private static final int BADGE_OFFSET = -3;
     private static final ResourceLocation BELT_ICON = STUtils.id("textures/item/toolbelt.png");
@@ -30,6 +34,15 @@ public final class ToolbeltHudLayer {
         Player player = mc.player;
         if (player == null || !isVisible(mc)) return;
 
+        // ホットバー左端: w/2 - 91, オフハンド: 29
+        int right = g.guiWidth() / 2 - 91 - 29 - 7 + ClientConfig.Appearance.Hud.X_OFFSET.getAsInt();
+        int y = g.guiHeight() - 19 + ClientConfig.Appearance.Hud.Y_OFFSET.getAsInt();
+
+        if (ToolbeltHudEntries.needsHotkeyForScrollAccess()) {
+            renderNoHotkeysHint(g, mc, right - PITCH + 3, y);
+            return;
+        }
+
         var entries = ToolbeltHudEntries.listHotkeySlotsInBeltOrder(player);
         if (entries.isEmpty()) return;
         int highlighted = ToolbeltHudEntries.highlightedIndex(entries, player);
@@ -37,10 +50,6 @@ public final class ToolbeltHudLayer {
         if (ToolbeltHudEntries.isScrollAccessActive(entries, player)) {
             renderSlotReservedForBelt(g, player);
         }
-
-        // ホットバー左端: w/2 - 91, オフハンド: 29
-        int right = g.guiWidth() / 2 - 91 - 29 - 7 + ClientConfig.Appearance.Hud.X_OFFSET.getAsInt();
-        int y = g.guiHeight() - 19 + ClientConfig.Appearance.Hud.Y_OFFSET.getAsInt();
 
         var pose = g.pose();
         for (int i = 0; i < entries.size(); i++) {
@@ -88,6 +97,17 @@ public final class ToolbeltHudLayer {
             pose.popPose();
             RenderSystem.disableBlend();
         }
+    }
+
+    private static void renderNoHotkeysHint(GuiGraphics g, Minecraft mc, int x, int y) {
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        g.setColor(1f, 1f, 1f, NO_HOTKEYS_FRAME_ALPHA);
+        g.blit(RadialBeltScreen.FRAME_SPRITE, x - 3, y - 3, 0, 0, 22, 22, 22, 22);
+        g.setColor(1f, 1f, 1f, 1f);
+        g.blit(ToolbeltScreen.KEY, x + 1, y + 3, 0, 0, 13, 10, 13, 10);
+        RenderSystem.disableBlend();
+        RadialBeltScreen.renderKeyLabel(g, mc, Component.translatable(Const.LangKey.Screen.HUD_NO_HOTKEYS), x, y);
     }
 
     private static boolean isVisible(Minecraft mc) {

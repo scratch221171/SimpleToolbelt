@@ -5,6 +5,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -50,15 +52,27 @@ public final class ToolbeltHudEntries {
     private ToolbeltHudEntries() {}
 
     public static List<Entry> listHotkeySlotsInBeltOrder(Player player) {
-        return ToolbeltKeyMap.entries().stream()
-                .filter(e -> e.getValue().slot() != SelectBeltSlotPayload.STOW_INDEX)
-                .filter(e -> STUtils.findBelt(player, e.getValue().beltId()).isPresent())
+        return hotkeysOfCarriedBelts(player)
                 .sorted(Comparator.comparing((Map.Entry<InputConstants.Key, SlotRef> e) ->
                                 e.getValue().beltId())
                         .thenComparingInt(e -> e.getValue().slot()))
                 .flatMap(e -> toEntry(e.getKey(), e.getValue()).stream())
                 .limit(ClientConfig.Appearance.Hud.LENGTH.getAsInt())
                 .toList();
+    }
+
+    private static Stream<Map.Entry<InputConstants.Key, SlotRef>> hotkeysOfCarriedBelts(Player player) {
+        return ToolbeltKeyMap.entries().stream()
+                .filter(e -> e.getValue().slot() != SelectBeltSlotPayload.STOW_INDEX)
+                .filter(e -> STUtils.findBelt(player, e.getValue().beltId()).isPresent());
+    }
+
+    public static boolean needsHotkeyForScrollAccess() {
+        Player player = Minecraft.getInstance().player;
+        return player != null
+                && ClientConfig.Behaviour.isScrollAccessEnabled()
+                && STUtils.findAnyBeltWithCondition(player, belt -> true).isPresent()
+                && hotkeysOfCarriedBelts(player).findAny().isEmpty();
     }
 
     private static Optional<Entry> toEntry(InputConstants.Key key, SlotRef ref) {

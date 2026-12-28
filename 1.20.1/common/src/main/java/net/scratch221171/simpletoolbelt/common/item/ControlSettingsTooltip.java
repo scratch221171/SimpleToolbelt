@@ -6,6 +6,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.scratch221171.simpletoolbelt.Const;
+import net.scratch221171.simpletoolbelt.client.hud.ToolbeltHudEntries;
 import net.scratch221171.simpletoolbelt.config.ClientConfig;
 
 final class ControlSettingsTooltip {
@@ -16,9 +17,9 @@ final class ControlSettingsTooltip {
         List<Component> lines = new ArrayList<>();
         lines.add(line(Const.LangKey.Item.FORCED_HOTBAR_SLOT, fixedHotbarSlot()));
         lines.add(line(Const.LangKey.Item.SCROLL_ACCESS, onOrOff(isScrollAccessEnabled)));
-        if (!isScrollAccessEnabled) {
-            lines.add(Component.translatable(Const.LangKey.Item.SCROLL_ACCESS_HINT)
-                    .withStyle(ChatFormatting.DARK_GRAY));
+        if (isScrollAccessEnabled && ToolbeltHudEntries.needsHotkeyForScrollAccess()) {
+            lines.add(Component.translatable(Const.LangKey.Item.SCROLL_ACCESS_NEEDS_HOTKEY)
+                    .withStyle(ChatFormatting.YELLOW));
         }
         lines.add(line(Const.LangKey.Item.ALREADY_TAKEN_OUT, alreadyTakenOutAction()));
         return lines;

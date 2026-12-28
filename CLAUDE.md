@@ -86,6 +86,7 @@ The HUD lists the slots that have hotkeys, in belt order. While `scroll_access` 
 
 Read the fixed slot through `ClientConfig.Behaviour.fixedHotbarSlot()`, not `FORCED_HOTBAR_SLOT`: the setting defaults to 0 (tools go to the selected slot), which becomes 9 while scroll access is in effect.
 
+- While scroll access is on and none of the carried belts has a hotkey, the HUD shows a hint in place of the slots (`needsHotkeyForScrollAccess`). It checks the assignments, not the synced contents, so that it does not flash on login.
 - Whether a held tool came from a belt is never recorded. `ToolbeltHudEntries` derives the position from the selected hotbar slot and item matching, and uses the last scrolled slot only while awaiting the server or to break ties.
 - The client selects the hotbar slot itself and sends that before `ScrollToBeltSlotPayload`. `ToolbeltItem.equipByScroll` must not send a selected slot back, or it would undo scrolling done in the meantime.
 - When the selection leaves the fixed slot by any means, `HotbarScrollHandler.onClientTick` sends `StowForcedHotbarSlotPayload` and the server returns the tool in that slot to its reserved belt slot. This applies only while scroll access is enabled.

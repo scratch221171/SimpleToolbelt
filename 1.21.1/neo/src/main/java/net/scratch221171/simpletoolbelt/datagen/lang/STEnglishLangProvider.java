@@ -24,7 +24,9 @@ public class STEnglishLangProvider extends STLangProvider {
         add(Const.LangKey.Item.ENERGY, "Energy: %s / %s FE");
         add(Const.LangKey.Item.FORCED_HOTBAR_SLOT, "Fixed Hotbar Slot: %s");
         add(Const.LangKey.Item.SCROLL_ACCESS, "Scroll to HUD: %s");
-        add(Const.LangKey.Item.SCROLL_ACCESS_HINT, "Enable in the config to pick HUD tools by scrolling");
+        add(
+                Const.LangKey.Item.SCROLL_ACCESS_NEEDS_HOTKEY,
+                "Assign hotkeys in the belt's screen to show tools in the HUD");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT, "Selecting a Tool Already Out: %s");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT_DO_NOTHING, "Do Nothing");
         add(Const.LangKey.Item.ALREADY_TAKEN_OUT_STOW, "Stow It");
@@ -46,6 +48,7 @@ public class STEnglishLangProvider extends STLangProvider {
         add(Const.LangKey.Screen.RADIAL_MENU_TOOLTIP_STOW, "Stow This");
         add(Const.LangKey.Screen.RADIAL_MENU_TOOLTIP_STOW_ALL, "Stow All");
         add(Const.LangKey.Screen.RADIAL_MENU_PAGE_INDEX, "Page %s / %s");
+        add(Const.LangKey.Screen.HUD_NO_HOTKEYS, "No hotkeys set");
         add(Const.LangKey.Screen.KEYMAP_OPEN, "Hotkeys");
         add(Const.LangKey.Screen.KEYMAP_TITLE, "Hotkey Assignment");
         add(Const.LangKey.Screen.KEYMAP_ASSIGN, "Left-click to assign a key");
