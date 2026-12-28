@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -98,6 +99,14 @@ public record ToolbeltContents(List<ItemStack> initial, List<ItemStack> current)
         List<ItemStack> copy = new ArrayList<>(current);
         copy.set(index, stack);
         return new ToolbeltContents(initial, copy);
+    }
+
+    /** @return 種類もデータも同じものが入っている最初の枠。なければ-1 */
+    public int findCurrent(ItemStack stack) {
+        return IntStream.range(0, totalSize())
+                .filter(i -> ItemStack.isSameItemSameTags(getCurrent(i), stack))
+                .findFirst()
+                .orElse(-1);
     }
 
     /** 予約を最後に見た状態に保つため、initialも更新する */

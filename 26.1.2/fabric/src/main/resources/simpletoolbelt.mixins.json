@@ -2,7 +2,7 @@
   "required": true,
   "package": "net.scratch221171.simpletoolbelt.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["AbstractContainerMenuMixin", "ExperienceOrbMixin", "ItemCombinerMenuMixin"],
+  "mixins": ["AbstractContainerMenuMixin", "ExperienceOrbMixin", "ItemCombinerMenuMixin", "ServerGamePacketListenerImplMixin"],
   "injectors": {
     "defaultRequire": 1
   },

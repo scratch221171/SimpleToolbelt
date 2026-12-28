@@ -25,6 +25,7 @@ public class STPayloads {
                 StowForcedHotbarSlotPayload.class,
                 StowForcedHotbarSlotPayload::new,
                 StowForcedHotbarSlotPayload::handle);
+        registrar.toServer(PickFromBeltPayload.class, PickFromBeltPayload::new, PickFromBeltPayload::handle);
         registrar.toServer(
                 RequestBeltContentsPayload.class, RequestBeltContentsPayload::new, RequestBeltContentsPayload::handle);
         registrar.toServer(

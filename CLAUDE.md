@@ -46,7 +46,7 @@ Common code reaches the loader through `STPlatform` and, on the client only, `ST
 - `STEvents`, `STClientEvents`, `HotbarScrollHandler` and `ToolbeltKeyDispatcher` are plain methods. `NeoEvents` and `NeoClientEvents` subscribe to the loader events and call them.
 - On Fabric the entry points register the callbacks. Where Fabric API has no equivalent event (key, mouse, scroll, HUD order), the mixins in `client.mixin` call the same methods.
 - In 26.1.2 Fabric the HUD is registered through `HudElementRegistry`, and Trinkets Updated has the mod ID `trinkets_updated` and the API package `eu.pb4.trinkets.api`, while its data still lives in `data/trinkets`.
-- The two menu mixins are duplicated in every loader project, so change them together.
+- The mixins that are not specific to a loader (the two menu mixins, `ExperienceOrbMixin`, and `MinecraftMixin` or, in 26.1.2, `ServerGamePacketListenerImplMixin`) are duplicated in every loader project, so change them together.
 - A Fabric client can join a server without this mod, so `FabricClientPlatform.sendToServer` drops payloads the server does not accept.
 
 ### Belt contents live on the server, not in the item
@@ -86,6 +86,8 @@ In the other direction, `belongsTo` excludes an item that fits another empty slo
 The radial menu and hotkeys send `SelectBeltSlotPayload` (slot `-1` = stow all); auto-switch (`STEvents.onStartDestroyBlock`, needs the Handy enchantment) starts on the server. All end in `ToolbeltItem.applySelection`, which stashes the main-hand item into its reserved slot or the inventory, equips the new tool, then updates storage and any open menu. Failure paths must leave every item where it was; item loss has been a real bug here.
 
 `ToolbeltMenu` works on a copy of the contents: `writeBack` saves menu edits to storage, and `applyExternalUpdate` pulls storage changes in with `suppressWriteBack` set to avoid a loop. Keep both directions in mind when changing either side. Several players can view the same belt, so the comparison must include stack counts (`ItemStack.matches`); test with stackable items, not only tools.
+
+**Pick block:** when the picked block is only in a belt, it is taken out through `applySelection`. In 1.20.1 and 1.21.1 the search runs on the client (`MinecraftMixin`), which sends the item in `PickFromBeltPayload`, not the slot number, as its cached contents may be outdated. In 26.1.2 the search runs on the server: the stack is moved from the belt to the hand first, and vanilla then finds and selects it.
 
 **Right-clicking a belt with an item on the cursor** inserts it (`ToolbeltItem.overrideOtherStackedOnMe`). The client does not predict the result. The creative inventory screen keeps the vanilla behaviour, because only the client knows the cursor item there.
 

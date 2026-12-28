@@ -1,6 +1,7 @@
 package net.scratch221171.simpletoolbelt.common.item;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -237,6 +238,24 @@ public class ToolbeltItem extends Item {
             ToolbeltStorage.update(player, beltId, stored);
             ToolbeltMenu.refreshIfOpen(player, beltId, stored);
         });
+    }
+
+    public static void pickFromBelt(ServerPlayer player, ItemStack stack) {
+        if (player.isSpectator() || player.getAbilities().instabuild) return;
+        ToolbeltStorage storage = ToolbeltStorage.get(player.server);
+        STUtils.findAnyBeltWithCondition(player, belt -> findSlotContaining(storage, belt, stack) >= 0)
+                .ifPresent(belt -> applySelection(
+                        player,
+                        storage.ensureId(player, belt),
+                        findSlotContaining(storage, belt, stack),
+                        Component.translatable(Const.LangKey.Item.INVENTORY_FULL)));
+    }
+
+    private static int findSlotContaining(ToolbeltStorage storage, ItemStack belt, ItemStack stack) {
+        return Optional.ofNullable(belt.get(STDataComponents.BELT_ID.get()))
+                .map(storage::getOrNull)
+                .map(contents -> contents.findCurrent(stack))
+                .orElse(-1);
     }
 
     public static void equipByScroll(ServerPlayer player, UUID beltId, int slot) {

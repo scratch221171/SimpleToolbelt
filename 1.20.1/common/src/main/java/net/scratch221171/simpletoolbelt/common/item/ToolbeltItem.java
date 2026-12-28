@@ -240,6 +240,24 @@ public class ToolbeltItem extends Item {
         });
     }
 
+    public static void pickFromBelt(ServerPlayer player, ItemStack stack) {
+        if (player.isSpectator() || player.getAbilities().instabuild) return;
+        ToolbeltStorage storage = ToolbeltStorage.get(player.server);
+        STUtils.findAnyBeltWithCondition(player, belt -> findSlotContaining(storage, belt, stack) >= 0)
+                .ifPresent(belt -> applySelection(
+                        player,
+                        storage.ensureId(player, belt),
+                        findSlotContaining(storage, belt, stack),
+                        Component.translatable(Const.LangKey.Item.INVENTORY_FULL)));
+    }
+
+    private static int findSlotContaining(ToolbeltStorage storage, ItemStack belt, ItemStack stack) {
+        return STItemData.getBeltId(belt)
+                .map(storage::getOrNull)
+                .map(contents -> contents.findCurrent(stack))
+                .orElse(-1);
+    }
+
     public static void equipByScroll(ServerPlayer player, UUID beltId, int slot) {
         STUtils.findBelt(player, beltId).ifPresent(belt -> {
             ToolbeltContents stored = ToolbeltStorage.get(player.server).resolve(player, beltId, belt);
