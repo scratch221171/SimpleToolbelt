@@ -14,8 +14,13 @@ import net.scratch221171.simpletoolbelt.common.registry.STDataComponents;
 public final class ClientBeltActions {
     private ClientBeltActions() {}
 
+    /** この画面では、カーソルのアイテムをクライアントだけが管理している */
+    public static boolean isCreativeInventoryOpen() {
+        return Minecraft.getInstance().screen instanceof CreativeModeInventoryScreen;
+    }
+
     public static void requestOpenInCreative(Slot slot) {
-        if (Minecraft.getInstance().screen instanceof CreativeModeInventoryScreen) {
+        if (isCreativeInventoryOpen()) {
             // クリエインベントリで初期化前に開かれないように
             UUID beltId = slot.getItem().get(STDataComponents.BELT_ID.get());
             if (beltId != null) {

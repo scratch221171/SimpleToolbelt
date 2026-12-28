@@ -30,6 +30,7 @@
   "item.simpletoolbelt.toolbeltForcedHotbarSlot": "Fixed Hotbar Slot: %s",
   "item.simpletoolbelt.toolbeltHint": "Use while held, or right-click in a GUI to open the menu.",
   "item.simpletoolbelt.toolbeltInitializingUUID": "Initializing...",
+  "item.simpletoolbelt.toolbeltInsertHint": "Right-click it with an item on the cursor to put the item in.",
   "item.simpletoolbelt.toolbeltInventoryFull": "Inventory full!",
   "item.simpletoolbelt.toolbeltScrollAccess": "Scroll to HUD: %s",
   "item.simpletoolbelt.toolbeltScrollAccess.needsHotkey": "Assign hotkeys in the belt's screen to show tools in the HUD",

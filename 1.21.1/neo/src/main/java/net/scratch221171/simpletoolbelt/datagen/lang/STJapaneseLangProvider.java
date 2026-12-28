@@ -20,6 +20,7 @@ public class STJapaneseLangProvider extends STLangProvider {
         add(Const.LangKey.Item.INITIALIZING_UUID, "初期化中...");
         add(Const.LangKey.Item.SHIFT_FOR_MORE_INFO, "[%s]を押してさらに表示");
         add(Const.LangKey.Item.TOOLBELT_HINT, "手に持って使用するか、GUI内で右クリックしてメニューを開きます。");
+        add(Const.LangKey.Item.INSERT_HINT, "カーソルでアイテムを持って右クリックすると、中に入ります。");
         add(Const.LangKey.Item.EXTRA_PAGE, "追加ページ: %s");
         add(Const.LangKey.Item.ENERGY, "エネルギー: %s / %s FE");
         add(Const.LangKey.Item.FORCED_HOTBAR_SLOT, "固定スロット: %s");

@@ -69,6 +69,7 @@ public final class Const {
             public static final String INITIALIZING_UUID = define(PREFIX, ID.Item.TOOLBELT + "InitializingUUID");
             public static final String SHIFT_FOR_MORE_INFO = define(PREFIX, ID.Item.TOOLBELT + "ShiftKey");
             public static final String TOOLBELT_HINT = define(PREFIX, ID.Item.TOOLBELT + "Hint");
+            public static final String INSERT_HINT = define(PREFIX, ID.Item.TOOLBELT + "InsertHint");
             public static final String EXTRA_PAGE = define(PREFIX, ID.Item.TOOLBELT + "ExtraPage");
             public static final String ENERGY = define(PREFIX, ID.Item.TOOLBELT + "Energy");
             public static final String FORCED_HOTBAR_SLOT = define(PREFIX, ID.Item.TOOLBELT + "ForcedHotbarSlot");

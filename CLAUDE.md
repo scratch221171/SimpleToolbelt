@@ -87,6 +87,8 @@ The radial menu and hotkeys send `SelectBeltSlotPayload` (slot `-1` = stow all);
 
 `ToolbeltMenu` works on a copy of the contents: `writeBack` saves menu edits to storage, and `applyExternalUpdate` pulls storage changes in with `suppressWriteBack` set to avoid a loop. Keep both directions in mind when changing either side. Several players can view the same belt, so the comparison must include stack counts (`ItemStack.matches`); test with stackable items, not only tools.
 
+**Right-clicking a belt with an item on the cursor** inserts it (`ToolbeltItem.overrideOtherStackedOnMe`). The client does not predict the result. The creative inventory screen keeps the vanilla behaviour, because only the client knows the cursor item there.
+
 ### Scrolling into the HUD
 
 The HUD lists the slots that have hotkeys, in belt order. While `scroll_access` is on (off by default), `HotbarScrollHandler` treats them as slots to the left of the hotbar, and the fixed hotbar slot is reserved for belt tools and skipped while scrolling, whatever it holds.

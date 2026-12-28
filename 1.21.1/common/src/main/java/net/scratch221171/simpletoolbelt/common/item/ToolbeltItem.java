@@ -80,13 +80,52 @@ public class ToolbeltItem extends Item {
             @NonNull Player player,
             @NonNull SlotAccess access) {
         // 完成品スロットなど、まだ手に入れていないベルトは開かせない
-        if (action != ClickAction.SECONDARY || !other.isEmpty() || !slot.allowModification(player)) return false;
+        if (action != ClickAction.SECONDARY || !slot.allowModification(player)) return false;
+        if (!other.isEmpty()) return insertCarried(beltStack, other, player, access);
         if (player instanceof ServerPlayer serverPlayer) {
             openMenuNextTick(serverPlayer, beltStack);
         } else {
             ClientBeltActions.requestOpenInCreative(slot);
         }
         return true;
+    }
+
+    /** クライアントは中身を正確に知らないので、結果を予測せずサーバーからの同期に任せる */
+    private static boolean insertCarried(ItemStack beltStack, ItemStack carried, Player player, SlotAccess access) {
+        if (!(player instanceof ServerPlayer serverPlayer)) return !ClientBeltActions.isCreativeInventoryOpen();
+        if (carried.getItem() instanceof ToolbeltItem) return true;
+
+        ToolbeltStorage storage = ToolbeltStorage.get(serverPlayer.server);
+        UUID id = storage.ensureId(serverPlayer, beltStack);
+        ItemStack remaining = carried.copy();
+        ToolbeltContents result = insert(storage.resolve(serverPlayer, id, beltStack), remaining);
+        if (remaining.getCount() == carried.getCount()) return true;
+
+        access.set(remaining);
+        ToolbeltStorage.update(serverPlayer, id, result);
+        ToolbeltMenu.refreshIfOpen(serverPlayer, id, result);
+        playSound(serverPlayer, SoundEvents.BUNDLE_INSERT);
+        return true;
+    }
+
+    /** @param remaining 入った分だけ減る */
+    private static ToolbeltContents insert(ToolbeltContents contents, ItemStack remaining) {
+        int reserved = ToolMatcher.findReturnSlot(contents, remaining);
+        if (reserved >= 0) return contents.withReturned(reserved, remaining.copyAndClear());
+
+        for (int i = 0; i < contents.totalSize() && !remaining.isEmpty(); i++) {
+            ItemStack current = contents.getCurrent(i);
+            if (!ItemStack.isSameItemSameComponents(current, remaining)) continue;
+            int moved = Math.min(remaining.getCount(), current.getMaxStackSize() - current.getCount());
+            if (moved <= 0) continue;
+            contents = contents.withReturned(i, current.copyWithCount(current.getCount() + moved));
+            remaining.shrink(moved);
+        }
+        for (int i = 0; i < contents.totalSize() && !remaining.isEmpty(); i++) {
+            if (!contents.getCurrent(i).isEmpty() || !contents.getInitial(i).isEmpty()) continue;
+            contents = contents.withReturned(i, remaining.copyAndClear());
+        }
+        return contents;
     }
 
     @Override
@@ -102,6 +141,8 @@ public class ToolbeltItem extends Item {
                     .withStyle(ChatFormatting.DARK_GRAY));
             tooltipComponents.add(
                     Component.translatable(Const.LangKey.Item.TOOLBELT_HINT).withStyle(ChatFormatting.GRAY));
+            tooltipComponents.add(
+                    Component.translatable(Const.LangKey.Item.INSERT_HINT).withStyle(ChatFormatting.GRAY));
             int extra = stack.getOrDefault(STDataComponents.EXTRA_PAGES.get(), 0);
             if (extra > 0) {
                 tooltipComponents.add(Component.translatable(
