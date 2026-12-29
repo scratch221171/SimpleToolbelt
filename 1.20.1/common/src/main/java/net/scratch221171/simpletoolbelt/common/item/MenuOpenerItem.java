@@ -111,6 +111,8 @@ public class MenuOpenerItem extends Item {
     public boolean overrideStackedOnOther(
             @NonNull ItemStack wrapper, @NonNull Slot slot, @NonNull ClickAction action, @NonNull Player player) {
         if (action != ClickAction.SECONDARY) return false;
+        // ベルトより先に呼ばれるので、ベルトへの直接収納に譲る
+        if (slot.getItem().getItem() instanceof ToolbeltItem) return false;
 
         ItemStack inner = getContained(wrapper);
         ItemStack target = slot.getItem();
