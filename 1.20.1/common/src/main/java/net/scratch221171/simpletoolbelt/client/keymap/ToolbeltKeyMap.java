@@ -3,6 +3,7 @@ package net.scratch221171.simpletoolbelt.client.keymap;
 import com.google.gson.*;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.io.IOException;
@@ -127,18 +128,29 @@ public final class ToolbeltKeyMap {
 
     private static <T> Optional<T> read(Path p, Codec<T> codec) {
         if (!Files.exists(p)) return Optional.empty();
+        return parse(p, codec).resultOrPartial(err -> Const.LOGGER.error("Failed to load keymap: {}", err));
+    }
+
+    private static <T> DataResult<T> parse(Path p, Codec<T> codec) {
         try (Reader r = Files.newBufferedReader(p)) {
-            return codec.parse(JsonOps.INSTANCE, JsonParser.parseReader(r))
-                    .resultOrPartial(err -> Const.LOGGER.error("Failed to load keymap: {}", err));
+            return codec.parse(JsonOps.INSTANCE, JsonParser.parseReader(r));
         } catch (IOException | JsonParseException e) {
-            Const.LOGGER.error("Failed to read keymap", e);
-            return Optional.empty();
+            return DataResult.error(e::toString);
         }
+    }
+
+    /** 読めない部分は保存すると失われるので、元のファイルを残す。残せなければ例外を投げ、上書きさせない */
+    private static void backUpIfUnreadable(Path p) throws IOException {
+        if (!Files.exists(p) || parse(p, CODEC).error().isEmpty()) return;
+        Path target = p.resolveSibling(Const.MOD_ID + "-keymaps_backup_" + System.currentTimeMillis() + ".json");
+        Files.copy(p, target);
+        Const.LOGGER.warn("Some hotkeys could not be read. The original file was saved to {}", target);
     }
 
     private static void save() {
         if (loadedWorld == null) return;
         try {
+            backUpIfUnreadable(path());
             Map<String, Map<String, SlotRef>> all =
                     new LinkedHashMap<>(read(path(), CODEC).orElse(Map.of()));
             all.put(loadedWorld, BINDINGS);
