@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Decoder;
 import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.Encoder;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -26,19 +27,29 @@ public record ToolbeltContents(List<ItemStack> initial, List<ItemStack> current)
 
     private static final ToolbeltContents EMPTY = new ToolbeltContents(List.of(), List.of());
 
-    public static final Codec<ToolbeltContents> CODEC = codec(ItemStack.OPTIONAL_CODEC);
+    /** 書き出せないアイテムが1つあるだけで、全ベルトの保存が失敗しないようにする */
+    private static final Encoder<ItemStack> ITEM_ENCODER = new Encoder<>() {
+        @Override
+        public <T> DataResult<T> encode(ItemStack stack, DynamicOps<T> ops, T prefix) {
+            return DataResult.success(ItemStack.OPTIONAL_CODEC
+                    .encode(stack, ops, prefix)
+                    .resultOrPartial(err -> Const.LOGGER.error("Unwritable item in belt: {} ({})", stack, err))
+                    .orElseGet(ops::emptyMap));
+        }
+    };
+
+    public static final Codec<ToolbeltContents> CODEC = codec(Codec.of(ITEM_ENCODER, ItemStack.OPTIONAL_CODEC));
 
     /** 読めないアイテムを空として扱い、スロットの位置を保つCodec */
-    public static final Codec<ToolbeltContents> LENIENT_CODEC =
-            codec(Codec.of(ItemStack.OPTIONAL_CODEC, new Decoder<>() {
-                @Override
-                public <T> DataResult<Pair<ItemStack, T>> decode(DynamicOps<T> ops, T input) {
-                    return DataResult.success(ItemStack.OPTIONAL_CODEC
-                            .decode(ops, input)
-                            .resultOrPartial(err -> Const.LOGGER.error("Unreadable item in belt: {}", err))
-                            .orElseGet(() -> Pair.of(ItemStack.EMPTY, input)));
-                }
-            }));
+    public static final Codec<ToolbeltContents> LENIENT_CODEC = codec(Codec.of(ITEM_ENCODER, new Decoder<>() {
+        @Override
+        public <T> DataResult<Pair<ItemStack, T>> decode(DynamicOps<T> ops, T input) {
+            return DataResult.success(ItemStack.OPTIONAL_CODEC
+                    .decode(ops, input)
+                    .resultOrPartial(err -> Const.LOGGER.error("Unreadable item in belt: {}", err))
+                    .orElseGet(() -> Pair.of(ItemStack.EMPTY, input)));
+        }
+    }));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ToolbeltContents> STREAM_CODEC =
             ByteBufCodecs.fromCodecWithRegistries(ToolbeltContents.CODEC);
