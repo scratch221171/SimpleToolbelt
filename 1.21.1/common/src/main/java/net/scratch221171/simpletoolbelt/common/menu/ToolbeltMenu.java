@@ -184,6 +184,11 @@ public class ToolbeltMenu extends AbstractContainerMenu {
         return beltId;
     }
 
+    /** 開いた時点の枠の数。開いている間に中身が増えても変わらない */
+    public int getTotalSize() {
+        return totalSize;
+    }
+
     public int getTotalPages() {
         return totalSize / pageSize;
     }

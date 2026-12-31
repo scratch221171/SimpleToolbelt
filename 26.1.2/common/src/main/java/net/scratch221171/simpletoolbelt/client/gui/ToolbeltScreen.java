@@ -81,7 +81,8 @@ public class ToolbeltScreen extends AbstractContainerScreen<ToolbeltMenu> {
                 256);
 
         ToolbeltContents synced = menu.getClientContents();
-        for (int i = 0; i < synced.totalSize(); i++) {
+        // 開いている間に枠が増えることがあり、増えた分のスロットはこのメニューにない
+        for (int i = 0; i < menu.getTotalSize(); i++) {
             Slot slot = menu.getSlot(i);
             ItemStack init = synced.getInitial(i);
             if (!slot.hasItem() && !init.isEmpty()) {
